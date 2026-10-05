@@ -340,37 +340,35 @@ export default function SalesPage() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[15px] font-bold text-slate-900 leading-snug">
+                      {/* BIG name */}
+                      <h3 className="text-[19px] font-extrabold text-slate-900 leading-tight tracking-tight">
                         {sale.customer_name}
                       </h3>
 
-                      <div className="mt-2.5 space-y-2">
-                        <div className="flex items-baseline gap-2">
-                          <span className="inline-flex items-center gap-1.5 w-[54px] shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            <Phone className="w-3 h-3" />Phone
-                          </span>
-                          <a
-                            href={`tel:${sale.customer_phone}`}
-                            className="text-[13px] font-semibold text-slate-800 hover:text-emerald-700 transition-colors tabular-nums"
-                          >
-                            {sale.customer_phone}
-                          </a>
-                        </div>
+                      <div className="mt-2 space-y-1.5">
+                        {/* Phone icon only — no "Phone" text */}
+                        <a
+                          href={`tel:${sale.customer_phone}`}
+                          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-700 hover:text-emerald-700 transition-colors tabular-nums"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          {sale.customer_phone}
+                        </a>
 
-                        <div className="flex items-baseline gap-2">
-                          <span className="inline-flex items-center gap-1.5 w-[54px] shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            <MapPin className="w-3 h-3" />Site
-                          </span>
-                          {sale.customer_address ? (
+                        {/* Address — icon only, no "Site" text */}
+                        {sale.customer_address ? (
+                          <div className="flex items-start gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                             <span className="text-[12.5px] text-slate-600 leading-relaxed">
                               {sale.customer_address}
                             </span>
-                          ) : (
-                            <span className="text-[12px] text-slate-400 italic">
-                              No address specified
-                            </span>
-                          )}
-                        </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                            <span className="text-[12px] text-slate-400 italic">No address</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -393,37 +391,34 @@ export default function SalesPage() {
 
                   <div className="mt-2.5 flex items-start justify-between gap-3 sm:gap-4">
                     <div className="min-w-0 flex-1">
+                      {/* Product name × qty in units */}
                       <span className="text-[13px] font-semibold text-slate-900 leading-snug block">
-                        {sale.product?.name ?? '—'}
+                        {sale.product?.name ?? '—'} <span className="text-slate-400 font-normal">×</span> {sale.quantity_sold} <span className="text-[11px] text-slate-400 font-normal">unit{sale.quantity_sold !== 1 ? 's' : ''}</span>
                       </span>
-                      <span className="text-[11.5px] text-slate-500 mt-1.5 flex items-center gap-1.5">
-                        Qty <strong className="text-slate-800 font-semibold">{sale.quantity_sold}</strong>
-                        {isOwner && sale.seller && (
-                          <>
-                            <span className="text-slate-300">·</span>
-                            By <strong className="text-slate-800 font-semibold">{sale.seller.name}</strong>
-                          </>
-                        )}
-                      </span>
+                      {isOwner && sale.seller && (
+                        <span className="text-[11px] text-slate-400 mt-1 block">
+                          By <strong className="text-slate-600 font-semibold">{sale.seller.name}</strong>
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-right shrink-0">
                       <span className="text-[16px] font-bold font-mono text-slate-950 block tabular-nums leading-none">
                         {formatCurrency(sale.total_amount ?? 0)}
                       </span>
-                      <div className="mt-2">
-                        <span
-                          className={cn(
-                            'text-[10px] font-bold px-2 py-0.5 rounded inline-block uppercase tracking-wider',
-                            sale.payment_mode === 'Cash'
-                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                              : 'bg-blue-50 text-blue-800 border border-blue-200'
-                          )}
-                        >
-                          {sale.payment_mode}
-                        </span>
+                      {/* Payment mode as symbol — banknote for cash, smartphone for online */}
+                      <div className="mt-2 flex items-center justify-end gap-1">
+                        {sale.payment_mode === 'Cash' ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
+                            <span className="text-[13px]">💵</span> Cash
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
+                            <span className="text-[13px]">📲</span> Online
+                          </span>
+                        )}
                       </div>
-                      <span className="text-[10.5px] font-medium text-slate-400 tabular-nums block mt-2">
+                      <span className="text-[10.5px] font-medium text-slate-400 tabular-nums block mt-1.5">
                         {formatDate(sale.sale_date)}
                       </span>
                     </div>
