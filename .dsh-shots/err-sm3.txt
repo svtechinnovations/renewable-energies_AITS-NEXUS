@@ -1,0 +1,5 @@
+[7380:20876:1005/224920.603:INFO:components\enterprise\browser\controller\chrome_browser_cloud_management_controller.cc:241] No machine level policy manager exists.
+[7380:20876:1005/224922.020:INFO:CONSOLE:777] "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold", source: http://localhost:3000/_next/static/chunks/node_modules_next_dist_1e8vcs8._.js (777)
+[7380:20876:1005/224922.128:INFO:CONSOLE:777] "[HMR] connected", source: http://localhost:3000/_next/static/chunks/node_modules_next_dist_1e8vcs8._.js (777)
+[7380:20876:1005/224922.524:INFO:CONSOLE:777] "OVERFLOW> {"vw":500,"docScroll":500,"bad":[]}", source: http://localhost:3000/_next/static/chunks/node_modules_next_dist_1e8vcs8._.js (777)
+67391 bytes written to file C:\Users\barna\Desktop\StockOverflow\.dsh-shots\sv1-sm3.png
