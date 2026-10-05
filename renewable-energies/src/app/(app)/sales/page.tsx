@@ -313,122 +313,74 @@ export default function SalesPage() {
         </div>
       </div>
 
-      {/* 4. HIGH-HIERARCHY SALES CARDS LIST */}
-      <div className="space-y-3">
-        {filtered.length === 0 ? (
-          <div className="card p-16 text-center">
-            <ShoppingCart className="w-10 h-10 mx-auto mb-2 text-slate-300" />
-            <p className="text-sm font-semibold text-slate-700">No matching sales records</p>
-            <p className="text-xs text-slate-400 mt-1">Try searching with a different name or phone number.</p>
-          </div>
-        ) : (
-          filtered.map(sale => (
+      {/* 4. COMPACT SALE CARDS GRID */}
+      {filtered.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
+          <ShoppingCart className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+          <p className="text-sm font-semibold text-slate-600">No matching sales records</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          {filtered.map(sale => (
             <div
               key={sale.id}
-              className="card p-3 sm:p-4 hover:border-slate-300 transition-all shadow-xs"
+              className="bg-white border border-slate-200 rounded-xl p-3.5 hover:border-emerald-300 hover:shadow-sm transition-all flex flex-col gap-2.5"
             >
-              <div className="flex flex-col lg:flex-row gap-3.5">
-                {/* PANEL 1 — Customer */}
-                <div className="flex-1 min-w-0 rounded-xl bg-slate-50/80 border border-slate-100 px-3.5 py-3.5 sm:px-4 sm:py-4">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Customer
-                  </span>
-
-                  <div className="mt-2.5 flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 shrink-0 font-bold text-sm">
-                      {sale.customer_name?.charAt(0)?.toUpperCase() || 'C'}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      {/* BIG name */}
-                      <h3 className="text-[19px] font-extrabold text-slate-900 leading-tight tracking-tight">
-                        {sale.customer_name}
-                      </h3>
-
-                      <div className="mt-2 space-y-1.5">
-                        {/* Phone icon only — no "Phone" text */}
-                        <a
-                          href={`tel:${sale.customer_phone}`}
-                          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-700 hover:text-emerald-700 transition-colors tabular-nums"
-                        >
-                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          {sale.customer_phone}
-                        </a>
-
-                        {/* Address — icon only, no "Site" text */}
-                        {sale.customer_address ? (
-                          <div className="flex items-start gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                            <span className="text-[12.5px] text-slate-600 leading-relaxed">
-                              {sale.customer_address}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                            <span className="text-[12px] text-slate-400 italic">No address</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+              {/* Top row: avatar + name + QR badge */}
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 shrink-0 font-bold text-sm">
+                  {sale.customer_name?.charAt(0)?.toUpperCase() || 'C'}
                 </div>
-
-                {/* PANEL 2 — Transaction */}
-                <div className="lg:w-[380px] shrink-0 rounded-xl bg-white border border-slate-100 px-3.5 py-3.5 sm:px-4 sm:py-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Transaction
-                    </span>
-                    {/* QR verified badge */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[14px] font-extrabold text-slate-900 leading-tight truncate">{sale.customer_name}</span>
                     {sale.inventory_item_id && (
-                      <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
-                        <QrCode className="w-3 h-3" />
-                        QR Verified
+                      <span className="flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-1.5 py-0.5 shrink-0">
+                        <QrCode className="w-2.5 h-2.5" /> QR
                       </span>
                     )}
                   </div>
+                  <a href={`tel:${sale.customer_phone}`} className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-emerald-600 tabular-nums mt-0.5">
+                    <Phone className="w-3 h-3" />{sale.customer_phone}
+                  </a>
+                </div>
+              </div>
 
-                  <div className="mt-2.5 flex items-start justify-between gap-3 sm:gap-4">
-                    <div className="min-w-0 flex-1">
-                      {/* Product name × qty in units */}
-                      <span className="text-[13px] font-semibold text-slate-900 leading-snug block">
-                        {sale.product?.name ?? '—'} <span className="text-slate-400 font-normal">×</span> {sale.quantity_sold} <span className="text-[11px] text-slate-400 font-normal">unit{sale.quantity_sold !== 1 ? 's' : ''}</span>
-                      </span>
-                      {isOwner && sale.seller && (
-                        <span className="text-[11px] text-slate-400 mt-1 block">
-                          By <strong className="text-slate-600 font-semibold">{sale.seller.name}</strong>
-                        </span>
-                      )}
-                    </div>
+              {/* Divider */}
+              <div className="border-t border-slate-100" />
 
-                    <div className="text-right shrink-0">
-                      <span className="text-[16px] font-bold font-mono text-slate-950 block tabular-nums leading-none">
-                        {formatCurrency(sale.total_amount ?? 0)}
-                      </span>
-                      {/* Payment mode as symbol — banknote for cash, smartphone for online */}
-                      <div className="mt-2 flex items-center justify-end gap-1">
-                        {sale.payment_mode === 'Cash' ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
-                            <span className="text-[13px]">💵</span> Cash
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
-                            <span className="text-[13px]">📲</span> Online
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10.5px] font-medium text-slate-400 tabular-nums block mt-1.5">
-                        {formatDate(sale.sale_date)}
-                      </span>
-                    </div>
+              {/* Middle: address + product */}
+              <div className="space-y-1">
+                {sale.customer_address && (
+                  <div className="flex items-start gap-1 text-[11px] text-slate-400">
+                    <MapPin className="w-3 h-3 shrink-0 mt-0.5" />
+                    <span className="leading-tight line-clamp-1">{sale.customer_address}</span>
                   </div>
+                )}
+                <p className="text-[11.5px] text-slate-700 font-semibold leading-tight">
+                  {sale.product?.name ?? '—'} <span className="text-slate-400 font-normal">×</span> {sale.quantity_sold} <span className="text-slate-400 font-normal text-[10px]">unit{sale.quantity_sold !== 1 ? 's' : ''}</span>
+                </p>
+                {isOwner && sale.seller && (
+                  <p className="text-[10px] text-slate-400">by <strong className="text-slate-500">{sale.seller.name}</strong></p>
+                )}
+              </div>
+
+              {/* Bottom row: amount + payment pill + date */}
+              <div className="flex items-center justify-between mt-auto pt-1 border-t border-slate-100">
+                <span className="text-[14px] font-bold font-mono text-slate-900 tabular-nums">{formatCurrency(sale.total_amount ?? 0)}</span>
+                <div className="flex items-center gap-1.5">
+                  {sale.payment_mode === 'Cash' ? (
+                    <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">💵 Cash</span>
+                  ) : (
+                    <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">📲 Online</span>
+                  )}
+                  <span className="text-[10px] text-slate-400 tabular-nums">{formatDate(sale.sale_date)}</span>
                 </div>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* 5. RECORD SALE MODAL */}
       {showModal && (
