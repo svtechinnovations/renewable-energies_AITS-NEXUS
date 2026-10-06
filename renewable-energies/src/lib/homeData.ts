@@ -474,6 +474,99 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number]
 
+export function mapDbProductToCatalog(p: any): CatalogProduct {
+  const existing = CATALOG.find(
+    c => c.name.trim().toLowerCase() === (p.name || '').trim().toLowerCase()
+  )
+
+  const catRaw = (((p.category || '') + ' ' + (p.name || '')).toLowerCase())
+  let category: Category = 'Solar Systems'
+  let Icon = Sun
+  let tile = 'from-amber-400 via-orange-400 to-amber-600'
+  let iconColor = 'text-white'
+  let texture = 'text-amber-200/50'
+  let idealFor = '🏡 Homes & Commercial Rooftops'
+  let defaultHighlight = 'High-Efficiency Cells · Net-Metering Ready'
+
+  if (catRaw.includes('softener') || catRaw.includes('valve') || catRaw.includes('resin') || catRaw.includes('vessel')) {
+    category = 'Water Softeners'
+    Icon = Droplets
+    tile = 'from-sky-400 via-cyan-500 to-blue-600'
+    texture = 'text-cyan-100/50'
+    idealFor = '🚿 Hard Borewells & Bathrooms'
+    defaultHighlight = '0 GPG Soft Water · Prevents Plumbing Limescale'
+  } else if (catRaw.includes('ro') || catRaw.includes('purifier') || catRaw.includes('membrane') || catRaw.includes('skid')) {
+    category = 'RO Purifiers'
+    Icon = Shield
+    tile = 'from-blue-500 via-indigo-500 to-blue-700'
+    texture = 'text-blue-100/50'
+    idealFor = '💧 Pure Drinking Water & Commercial RO'
+    defaultHighlight = 'Multi-Stage Purification · Mineral Balanced TDS'
+  } else if (catRaw.includes('panel') || catRaw.includes('control') || catRaw.includes('motor')) {
+    category = 'Control Panels'
+    Icon = Zap
+    tile = 'from-emerald-500 via-teal-500 to-emerald-700'
+    texture = 'text-emerald-100/50'
+    idealFor = '⚡ Submersible Pumps & Industrial Motors'
+    defaultHighlight = 'Phase & Dry-Run Safe · Prevents Motor Burnout'
+  } else if (catRaw.includes('scaler') || catRaw.includes('descaler') || catRaw.includes('scalenor')) {
+    category = 'Descalers'
+    Icon = Sparkles
+    tile = 'from-purple-500 via-violet-500 to-indigo-600'
+    texture = 'text-purple-100/50'
+    idealFor = '🏭 Heavy Pipelines & Scale Removal'
+    defaultHighlight = 'Electronic Anti-Scale · Zero Chemical Treatment'
+  } else if (catRaw.includes('solar') || catRaw.includes('tank') || catRaw.includes('heater') || catRaw.includes('inverter')) {
+    category = 'Solar Systems'
+    Icon = Sun
+    tile = 'from-amber-400 via-orange-400 to-amber-600'
+    texture = 'text-amber-200/50'
+    idealFor = '🏡 Homes & Commercial Rooftops'
+    defaultHighlight = 'High-Efficiency Solar · Net-Metering Ready'
+  }
+
+  const price = Number(p.selling_price) || 0
+  const mrp = existing?.mrp || Math.round(price * 1.25)
+  const discount = existing?.discount || (mrp > price ? `${Math.round(((mrp - price) / mrp) * 100)}% OFF` : 'Best Value')
+  const total = Number(p.total_quantity) || 0
+  const sold = Number(p.sold_quantity) || 0
+  const available = total - sold
+  const inStock = total === 0 || available > 0
+
+  const brand = p.company?.name || existing?.brand || 'Renewable Energies'
+
+  return {
+    id: p.id,
+    name: p.name,
+    brand,
+    category,
+    price,
+    mrp,
+    discount,
+    rating: existing?.rating || 4.8,
+    reviewsCount: existing?.reviewsCount || (20 + (Math.abs((p.name || '').length * 5) % 45)),
+    badge: inStock ? (price >= 40000 ? 'Bestseller' : 'In Stock') : 'Order on Demand',
+    highlight: existing?.highlight || defaultHighlight,
+    idealFor: existing?.idealFor || idealFor,
+    specPills: existing?.specPills || [
+      'OEM Certified',
+      inStock ? (available > 0 ? `In Stock (${available} units)` : 'In Stock') : 'Order on Demand',
+      '🛡️ QR Sealed',
+    ],
+    emi: `₹${Math.round(price / 12).toLocaleString('en-IN')}/mo`,
+    inStock,
+    features: existing?.features || [
+      'Genuine OEM manufacturer warranty & support',
+      'Doorstep delivery & certified technician setup',
+      'Free site survey & water / load feasibility test',
+    ],
+    icon: existing?.icon || Icon,
+    tile: existing?.tile || tile,
+    iconColor: existing?.iconColor || iconColor,
+    texture: existing?.texture || texture,
+  }
+}
+
 /* ============================================================
    FEATURED CLIENTS & INSTITUTIONAL PARTNERS
    ============================================================ */

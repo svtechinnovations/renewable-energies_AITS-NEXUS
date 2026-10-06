@@ -11,11 +11,12 @@ import {
   TrendingDown, Leaf, Users, FileCheck2, Menu,
   Calculator, MessageSquare, AlertTriangle, CheckCircle,
   Activity, Gauge, Cpu, SlidersHorizontal, Layers, Radio, ArrowUpRight, ArrowUp,
+  Search,
 } from 'lucide-react'
 import {
   BRAND, CATALOG, CATEGORIES, CLIENTS, INSTITUTIONAL_CLIENTS, INITIAL_REVIEWS,
   HERO_HIGHLIGHTS, HERO_STATS, SOLAR_CALCULATOR_TIERS,
-  WATER_DIAGNOSTIC_TIERS, SYSTEM_SCHEMATIC_STEPS,
+  WATER_DIAGNOSTIC_TIERS, SYSTEM_SCHEMATIC_STEPS, mapDbProductToCatalog,
   type Category, type CatalogProduct, type ReviewItem, type SolarTier,
   type WaterDiagnosticTier, type SchematicStep,
 } from '@/lib/homeData'
@@ -110,6 +111,10 @@ function getReviewMeta(r: ReviewItem) {
 export default function HomePage() {
   const [reviews, setReviews] = useState<ReviewItem[]>(INITIAL_REVIEWS)
   const [reviewFilter, setReviewFilter] = useState<'All' | 'Solar' | 'Water' | 'Commercial'>('All')
+  const [catalogProducts, setCatalogProducts] = useState<CatalogProduct[]>(CATALOG)
+  const [productSearch, setProductSearch] = useState('')
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured')
+  const [productsLoading, setProductsLoading] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<Category>('All')
   const [selectedTier, setSelectedTier] = useState<SolarTier>(SOLAR_CALCULATOR_TIERS[1])
   const [heroConsoleTab, setHeroConsoleTab] = useState<'solar' | 'water'>('solar')
@@ -121,6 +126,7 @@ export default function HomePage() {
   const [scrolled, setScrolled] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
 
+  /* Fetch live reviews */
   useEffect(() => {
     async function fetchReviews() {
       try {
@@ -142,6 +148,28 @@ export default function HomePage() {
       }
     }
     fetchReviews()
+  }, [])
+
+  /* Fetch live products from database */
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        setProductsLoading(true)
+        const res = await fetch('/api/products')
+        if (res.ok) {
+          const json = await res.json()
+          if (json?.products && Array.isArray(json.products) && json.products.length > 0) {
+            const mapped = json.products.map(mapDbProductToCatalog)
+            setCatalogProducts(mapped)
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load live products:', err)
+      } finally {
+        setProductsLoading(false)
+      }
+    }
+    fetchProducts()
   }, [])
 
   /* Condense the header once the user leaves the hero & track scroll-top */
@@ -178,13 +206,38 @@ export default function HomePage() {
   function scrollToCatalog(cat: Category) {
     setSelectedCategory(cat)
     setMobileNavOpen(false)
-    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const el = document.getElementById('products') || document.getElementById('catalog')
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const filteredCatalog = useMemo(
-    () => (selectedCategory === 'All' ? CATALOG : CATALOG.filter(p => p.category === selectedCategory)),
-    [selectedCategory]
-  )
+  const filteredCatalog = useMemo(() => {
+    let list = catalogProducts
+
+    // Filter by Category
+    if (selectedCategory !== 'All') {
+      list = list.filter(p => p.category === selectedCategory)
+    }
+
+    // Filter by Search text (product name, brand, highlight)
+    if (productSearch.trim()) {
+      const q = productSearch.toLowerCase().trim()
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.highlight.toLowerCase().includes(q)
+      )
+    }
+
+    // Sort by Price or Featured
+    if (sortBy === 'price-asc') {
+      list = [...list].sort((a, b) => a.price - b.price)
+    } else if (sortBy === 'price-desc') {
+      list = [...list].sort((a, b) => b.price - a.price)
+    }
+
+    return list
+  }, [catalogProducts, selectedCategory, productSearch, sortBy])
 
   const avgRating = (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
 
@@ -281,7 +334,7 @@ export default function HomePage() {
             {/* Desktop navigation */}
             <nav className="hidden lg:flex items-center gap-0.5 text-[13px] font-semibold text-ink-600">
               {[
-                { label: 'Catalog', cat: 'All' as Category },
+                { label: 'Products', cat: 'All' as Category },
                 { label: 'Solar Systems', cat: 'Solar Systems' as Category },
                 { label: 'Water Softeners', cat: 'Water Softeners' as Category },
                 { label: 'RO Purifiers', cat: 'RO Purifiers' as Category },
@@ -1110,9 +1163,10 @@ export default function HomePage() {
       </section>
 
       {/* ============================================================
-          4 · CATALOG
+          4 · PRODUCTS CATALOG
           ============================================================ */}
-      <section id="catalog" className="relative bg-ink-50/60 scroll-mt-20">
+      <section id="products" className="relative bg-ink-50/60 scroll-mt-20">
+        <div id="catalog" className="absolute -top-20" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 h-72 bg-grid-ink opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
@@ -1120,13 +1174,12 @@ export default function HomePage() {
           <Reveal>
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
               <div className="max-w-2xl">
-                <SectionLabel icon={ShoppingBag}>Store Catalog</SectionLabel>
+                <SectionLabel icon={ShoppingBag}>Products &amp; Pricing</SectionLabel>
                 <h2 className="font-display mt-3 text-3xl sm:text-4xl font-black tracking-tight text-ink-900">
-                  Featured Systems &amp; Equipment
+                  All Products &amp; Equipment
                 </h2>
                 <p className="mt-3 text-sm text-ink-500 leading-relaxed">
-                  OEM-sourced solar arrays, softeners and purifiers — priced for direct installation with
-                  subsidy paperwork handled end to end.
+                  Browse genuine OEM solar panels, water softeners, commercial RO plants &amp; control panels — transparent pricing with subsidy paperwork and installation included.
                 </p>
               </div>
 
@@ -1149,39 +1202,96 @@ export default function HomePage() {
             </div>
           </Reveal>
 
-          {/* Category filter */}
+          {/* Category filter & Search / Sort controls */}
           <Reveal delay={80}>
-            <div className="mt-8 flex flex-wrap items-center gap-2">
-              {CATEGORIES.map(cat => {
-                const active = selectedCategory === cat
-                const count = cat === 'All' ? CATALOG.length : CATALOG.filter(p => p.category === cat).length
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    aria-pressed={active}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[12.5px] font-bold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-ink-950 text-white shadow-lift'
-                        : 'bg-white text-ink-600 ring-1 ring-ink-200 hover:ring-brand-300 hover:text-brand-700 shadow-soft'
-                    }`}
-                  >
-                    {cat}
-                    <span
-                      className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${
-                        active ? 'bg-white/15 text-white' : 'bg-ink-100 text-ink-500'
+            <div className="mt-8 space-y-4">
+              {/* Category buttons */}
+              <div className="flex flex-wrap items-center gap-2">
+                {CATEGORIES.map(cat => {
+                  const active = selectedCategory === cat
+                  const count = cat === 'All' ? catalogProducts.length : catalogProducts.filter(p => p.category === cat).length
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      aria-pressed={active}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[12.5px] font-bold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-ink-950 text-white shadow-lift'
+                          : 'bg-white text-ink-600 ring-1 ring-ink-200 hover:ring-brand-300 hover:text-brand-700 shadow-soft'
                       }`}
                     >
-                      {count}
-                    </span>
-                  </button>
-                )
-              })}
+                      {cat}
+                      <span
+                        className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${
+                          active ? 'bg-white/15 text-white' : 'bg-ink-100 text-ink-500'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Search + Sort Bar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                {/* Search box */}
+                <div className="relative flex-1 max-w-md">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
+                  <input
+                    type="text"
+                    value={productSearch}
+                    onChange={e => setProductSearch(e.target.value)}
+                    placeholder="Search products by name, brand, capacity..."
+                    className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-ink-200 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-soft"
+                  />
+                  {productSearch && (
+                    <button
+                      onClick={() => setProductSearch('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Sort selector & Count indicator */}
+                <div className="flex items-center gap-3 justify-between sm:justify-end">
+                  <span className="text-xs text-ink-500 font-medium">
+                    Showing <strong className="text-ink-900 font-bold">{filteredCatalog.length}</strong> of {catalogProducts.length} items
+                  </span>
+
+                  <select
+                    value={sortBy}
+                    onChange={e => setSortBy(e.target.value as any)}
+                    className="bg-white border border-ink-200 text-xs font-semibold text-ink-700 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500/20 shadow-soft cursor-pointer"
+                  >
+                    <option value="featured">Featured First</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </Reveal>
 
-          {/* Product grid */}
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {/* Empty state when search has 0 results */}
+          {filteredCatalog.length === 0 ? (
+            <div className="mt-8 p-12 text-center bg-white rounded-3xl ring-1 ring-ink-200 shadow-soft">
+              <ShoppingBag className="w-10 h-10 text-ink-300 mx-auto mb-3" />
+              <h3 className="text-base font-bold text-ink-800">No products match your search</h3>
+              <p className="text-xs text-ink-500 mt-1">Try searching for a different keyword or select &ldquo;All&rdquo; categories.</p>
+              <button
+                onClick={() => { setProductSearch(''); setSelectedCategory('All') }}
+                className="mt-4 px-4 py-2 bg-ink-950 text-white rounded-xl text-xs font-bold hover:bg-brand-700 transition-colors cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            /* Product grid */
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {filteredCatalog.map((prod, i) => {
               const Icon = prod.icon
               return (
@@ -1325,6 +1435,7 @@ export default function HomePage() {
               )
             })}
           </div>
+          )}
 
           {/* Category showcase strip */}
           <Reveal delay={120}>
@@ -1332,7 +1443,7 @@ export default function HomePage() {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1">
                 {CATEGORIES.filter(c => c !== 'All').map(cat => {
                   const Icon = CATEGORY_ICONS[cat] ?? Sun
-                  const count = CATALOG.filter(p => p.category === cat).length
+                  const count = catalogProducts.filter(p => p.category === cat).length
                   return (
                     <button
                       key={cat}
