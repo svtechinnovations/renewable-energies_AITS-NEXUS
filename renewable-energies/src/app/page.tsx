@@ -9,11 +9,12 @@ import {
   Sparkles, Check, Send, Building2, X, ShoppingBag, Eye, BadgeCheck,
   Percent, Award, ShieldCheck, PhoneCall,
   TrendingDown, Leaf, Users, FileCheck2, Menu,
+  Calculator, MessageSquare, AlertTriangle, CheckCircle,
 } from 'lucide-react'
 import {
   BRAND, CATALOG, CATEGORIES, CLIENTS, INITIAL_REVIEWS,
-  HERO_HIGHLIGHTS, HERO_STATS,
-  type Category, type CatalogProduct, type ReviewItem,
+  HERO_HIGHLIGHTS, HERO_STATS, SOLAR_CALCULATOR_TIERS,
+  type Category, type CatalogProduct, type ReviewItem, type SolarTier,
 } from '@/lib/homeData'
 import Reveal from '@/components/home/Reveal'
 
@@ -62,6 +63,7 @@ function SectionLabel({ icon: Icon, children }: { icon: typeof Sun; children: Re
 export default function HomePage() {
   const [reviews, setReviews] = useState<ReviewItem[]>(INITIAL_REVIEWS)
   const [selectedCategory, setSelectedCategory] = useState<Category>('All')
+  const [selectedTier, setSelectedTier] = useState<SolarTier>(SOLAR_CALCULATOR_TIERS[1])
   const [inquiryModal, setInquiryModal] = useState<CatalogProduct | null>(null)
   const [inquiryForm, setInquiryForm] = useState({ name: '', phone: '', address: '' })
   const [inquirySubmitted, setInquirySubmitted] = useState(false)
@@ -142,7 +144,7 @@ export default function HomePage() {
   }, [reviews])
 
   return (
-    <div className="min-h-screen bg-white text-ink-900 antialiased selection:bg-brand-200 selection:text-brand-950">
+    <div className="min-h-screen bg-white text-ink-900 antialiased selection:bg-brand-200 selection:text-brand-950 pb-16 md:pb-0">
       {/* ============================================================
           1 · ANNOUNCEMENT STRIP
           ============================================================ */}
@@ -415,7 +417,7 @@ export default function HomePage() {
               </Reveal>
             </div>
 
-            {/* Results panel */}
+            {/* Results panel: Interactive Solar & Bill Savings Calculator */}
             <div className="lg:col-span-5">
               <Reveal delay={200}>
                 <div className="relative">
@@ -423,72 +425,109 @@ export default function HomePage() {
                     className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-brand-500/20 to-lagoon-500/10 blur-2xl"
                     aria-hidden
                   />
-                  <div className="relative rounded-4xl bg-white/[0.06] backdrop-blur-xl ring-1 ring-white/15 p-6 shadow-lift">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-300">
-                        Live Installation Result
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-brand-300 bg-brand-500/10 ring-1 ring-brand-400/25 px-2 py-0.5 rounded-full">
-                        <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse" />
-                        Verified
-                      </span>
-                    </div>
-
-                    {/* Bill comparison */}
-                    <div className="mt-5 grid grid-cols-2 gap-3">
-                      <div className="rounded-2xl bg-ink-950/50 ring-1 ring-white/10 p-4">
-                        <div className="flex items-center gap-1.5 text-ink-400 text-[10.5px] font-semibold uppercase tracking-wider">
-                          <TrendingDown className="w-3 h-3" />
-                          Before
-                        </div>
-                        <p className="mt-2 text-2xl font-black text-ink-200 line-through decoration-rose-400/70 decoration-2">
-                          ₹14,200
-                        </p>
-                        <p className="text-[11px] text-ink-500 mt-0.5">Monthly bill</p>
-                      </div>
-                      <div className="rounded-2xl bg-gradient-to-br from-brand-600/25 to-brand-500/10 ring-1 ring-brand-400/30 p-4">
-                        <div className="flex items-center gap-1.5 text-brand-300 text-[10.5px] font-semibold uppercase tracking-wider">
-                          <Leaf className="w-3 h-3" />
-                          After
-                        </div>
-                        <p className="mt-2 text-2xl font-black text-white">₹950</p>
-                        <p className="text-[11px] text-brand-200/80 mt-0.5">Monthly bill</p>
-                      </div>
-                    </div>
-
-                    {/* Saving bar */}
-                    <div className="mt-4 rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-4">
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-[11.5px] text-ink-300">Average monthly saving</span>
-                        <span className="font-display text-lg font-black text-brand-300">93%</span>
-                      </div>
-                      <div className="mt-2.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full w-[93%] rounded-full bg-gradient-to-r from-brand-400 to-lagoon-500" />
-                      </div>
-                      <p className="mt-2 text-[10.5px] text-ink-400">
-                        5kW rooftop solar · clinic installation · Tirupati
-                      </p>
-                    </div>
-
-                    {/* Divider */}
-                    <div className="my-5 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-
-                    {/* Highlights */}
-                    <div className="space-y-2.5">
-                      {HERO_HIGHLIGHTS.map(({ icon: Icon, title, detail, accent }) => (
-                        <div key={title} className="flex items-center gap-3">
-                          <span
-                            className={`inline-flex items-center justify-center w-9 h-9 rounded-xl ring-1 shrink-0 ${accent}`}
-                          >
-                            <Icon className="w-[18px] h-[18px]" />
+                  <div className="relative rounded-3xl bg-white/[0.08] backdrop-blur-xl ring-1 ring-white/15 p-5 sm:p-6 shadow-lift">
+                    {/* Header */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-lg bg-solar-400/20 text-solar-300 ring-1 ring-solar-400/30 flex items-center justify-center">
+                          <Calculator className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <span className="text-[12px] font-bold text-white block leading-tight">
+                            Solar Savings Calculator
                           </span>
-                          <span className="min-w-0">
-                            <span className="block text-[13px] font-bold text-white leading-tight">{title}</span>
-                            <span className="block text-[11px] text-ink-400 mt-0.5">{detail}</span>
+                          <span className="text-[10px] text-brand-300 font-medium">
+                            PM Surya Ghar Subsidy
                           </span>
                         </div>
-                      ))}
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-solar-300 bg-solar-400/10 ring-1 ring-solar-400/30 px-2 py-0.5 rounded-full">
+                        <Award className="w-3 h-3" />
+                        Up to ₹78k Govt Subsidy
+                      </span>
                     </div>
+
+                    {/* Step 1: Select monthly bill */}
+                    <div className="mt-4">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-ink-300 block mb-2">
+                        1. Select your monthly electricity bill:
+                      </label>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {SOLAR_CALCULATOR_TIERS.map(tier => {
+                          const active = selectedTier.id === tier.id
+                          return (
+                            <button
+                              key={tier.id}
+                              type="button"
+                              onClick={() => setSelectedTier(tier)}
+                              className={`relative p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-gradient-to-br from-brand-600 to-brand-700 text-white ring-2 ring-brand-300 shadow-glow'
+                                  : 'bg-white/[0.05] hover:bg-white/[0.1] text-ink-300 ring-1 ring-white/10'
+                              }`}
+                            >
+                              {tier.badge && (
+                                <span className="absolute -top-2 right-1.5 bg-solar-400 text-amber-950 font-black text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded-full shadow">
+                                  {tier.badge}
+                                </span>
+                              )}
+                              <span className="block text-[11px] font-bold">{tier.label}</span>
+                              <span className="block text-[9.5px] opacity-75 truncate">{tier.range}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Dynamic Results Card */}
+                    <div className="mt-4 rounded-2xl bg-ink-950/60 ring-1 ring-white/10 p-3.5 space-y-3">
+                      {/* Recommended setup & Subsidy */}
+                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider font-semibold text-ink-400 block">Recommended System</span>
+                          <span className="text-sm font-black text-white">{selectedTier.systemSize}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-[10px] uppercase tracking-wider font-semibold text-emerald-400 block">Govt Subsidy (DBT)</span>
+                          <span className="text-sm font-black text-emerald-300">₹{inr(selectedTier.subsidy)}</span>
+                        </div>
+                      </div>
+
+                      {/* Bill comparison */}
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="rounded-xl bg-white/[0.04] p-2.5">
+                          <span className="text-[10px] uppercase tracking-wider text-ink-400 font-semibold block">Old Monthly Bill</span>
+                          <span className="text-lg font-black text-ink-300 line-through decoration-rose-400/80 decoration-2">{selectedTier.oldBill}</span>
+                        </div>
+                        <div className="rounded-xl bg-brand-500/15 ring-1 ring-brand-400/30 p-2.5">
+                          <span className="text-[10px] uppercase tracking-wider text-brand-300 font-semibold block">New Monthly Bill</span>
+                          <span className="text-lg font-black text-white">{selectedTier.newBill}</span>
+                        </div>
+                      </div>
+
+                      {/* 5-year savings */}
+                      <div className="flex items-center justify-between pt-1 text-[11.5px]">
+                        <span className="text-ink-300">Estimated 5-Year Net Savings:</span>
+                        <span className="font-display font-black text-solar-300 text-sm">{selectedTier.fiveYearSavings}</span>
+                      </div>
+                    </div>
+
+                    {/* CTA button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const solarProduct = CATALOG.find(p => p.category === 'Solar Systems') || CATALOG[0]
+                        setInquiryModal(solarProduct)
+                      }}
+                      className="mt-4 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-solar-400 to-amber-500 hover:from-solar-300 hover:to-amber-400 text-amber-950 font-black text-[12.5px] shadow-glow flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      Claim ₹{inr(selectedTier.subsidy)} Subsidy &amp; Book Free Survey
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <p className="mt-2 text-center text-[10px] text-ink-400">
+                      ⚡ Free site measurement in 24 hours · MNRE registered engineers
+                    </p>
                   </div>
                 </div>
               </Reveal>
@@ -514,6 +553,146 @@ export default function HomePage() {
               ))}
             </dl>
           </div>
+        </div>
+      </section>
+
+      {/* ============================================================
+          3.5 · HARD WATER PROBLEM VS SOLUTION
+          ============================================================ */}
+      <section className="relative bg-white py-16 sm:py-20 border-b border-ink-100 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="max-w-3xl mx-auto text-center">
+              <SectionLabel icon={Droplets}>Borewell Water Solutions</SectionLabel>
+              <h2 className="font-display mt-3 text-3xl sm:text-4xl font-black tracking-tight text-ink-900">
+                Hard Water vs. Pure Soft Water
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-ink-500 leading-relaxed">
+                Most borewells in Rayalaseema &amp; South India exceed 800+ PPM hardness, causing heavy limescale,
+                hair fall, and ruining expensive geysers. Here is what changes the day an automatic softener is installed:
+              </p>
+            </div>
+          </Reveal>
+
+          {/* Comparison Cards Grid */}
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
+            {/* 🔴 Left: Raw Borewell Water */}
+            <Reveal delay={80}>
+              <div className="h-full rounded-3xl bg-rose-50/40 border-2 border-rose-200/80 p-6 sm:p-7 flex flex-col justify-between shadow-soft hover:shadow-card transition-shadow">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-rose-700 bg-rose-100/90 px-3 py-1 rounded-full uppercase tracking-wider">
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                      Without Softener (Raw Water)
+                    </span>
+                    <span className="text-[11px] font-bold text-rose-600">800+ PPM Hardness</span>
+                  </div>
+
+                  <h3 className="font-display text-xl font-black text-ink-900 mt-4 leading-snug">
+                    Severe limescale &amp; recurring damage
+                  </h3>
+                  <p className="text-xs text-ink-500 mt-1">
+                    What happens to your home and health with untreated groundwater:
+                  </p>
+
+                  <ul className="mt-5 space-y-3.5">
+                    {[
+                      'Thick chalky white scale stains on chrome taps, showerheads & designer tiles',
+                      'Geyser heating coils burn out every 18–24 months (recurring ₹3,500 repair)',
+                      'Dry frizzy hair, dandruff, itchy skin & 50% more soap and shampoo wasted',
+                      'Chokes expensive RO membranes and ruins solar water heater copper tubes',
+                    ].map((point, pi) => (
+                      <li key={pi} className="flex items-start gap-2.5 text-[12.5px] text-ink-700 leading-snug">
+                        <span className="w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+                          ✕
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-7 pt-4 border-t border-rose-200/60 flex items-center justify-between text-xs text-rose-700 font-bold">
+                  <span>Annual repair &amp; replacement cost:</span>
+                  <span className="font-mono text-sm font-black text-rose-800">~₹18,000 – ₹25,000/yr</span>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* 🟢 Right: Treated Soft Water */}
+            <Reveal delay={160}>
+              <div className="h-full rounded-3xl bg-emerald-50/50 border-2 border-emerald-300 p-6 sm:p-7 flex flex-col justify-between shadow-card ring-1 ring-emerald-500/20 hover:shadow-lift transition-shadow relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-200/30 blur-2xl rounded-full pointer-events-none" />
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full uppercase tracking-wider">
+                      <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                      With HM / Pentair Softener
+                    </span>
+                    <span className="text-[11px] font-bold text-emerald-700">0 GPG (Pure Soft)</span>
+                  </div>
+
+                  <h3 className="font-display text-xl font-black text-ink-900 mt-4 leading-snug">
+                    Complete scale-free protection
+                  </h3>
+                  <p className="text-xs text-ink-500 mt-1">
+                    Immediate benefits delivered across all bathrooms &amp; kitchen:
+                  </p>
+
+                  <ul className="mt-5 space-y-3.5">
+                    {[
+                      '100% scale-free, sparkling taps, mirrors & Italian tiles forever',
+                      'Geysers, washing machines & dishwashers last 3x longer with zero coil burnout',
+                      'Silky soft water for bathing — promotes healthy, dandruff-free hair',
+                      'Zero limescale in plumbing lines — full water pressure in all showers',
+                    ].map((point, pi) => (
+                      <li key={pi} className="flex items-start gap-2.5 text-[12.5px] text-ink-800 leading-snug">
+                        <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+                          ✓
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-7 pt-4 border-t border-emerald-200 flex items-center justify-between text-xs text-emerald-800 font-bold">
+                  <span>Net plumbing savings over 5 years:</span>
+                  <span className="font-mono text-sm font-black text-emerald-900">₹90,000+ Saved</span>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Test Water Callout */}
+          <Reveal delay={240}>
+            <div className="mt-8 max-w-3xl mx-auto rounded-2xl bg-brand-50 border border-brand-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Droplets className="w-5 h-5" />
+                </span>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-ink-900">
+                    Not sure about your borewell water hardness?
+                  </h4>
+                  <p className="text-[11px] sm:text-xs text-ink-500 mt-0.5">
+                    Our certified technician will visit your site with digital testing equipment for <strong>FREE</strong>.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const softener = CATALOG.find(p => p.category === 'Water Softeners') || CATALOG[1]
+                  setInquiryModal(softener)
+                }}
+                className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink-950 hover:bg-brand-700 text-white font-bold text-xs transition-colors cursor-pointer active:scale-95"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-solar-400" />
+                Book Free Water Test
+              </button>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -646,7 +825,14 @@ export default function HomePage() {
                         <span className="ml-auto text-[10.5px] font-semibold text-ink-400">{prod.category}</span>
                       </div>
 
-                      <h3 className="font-display mt-2.5 text-[16.5px] font-bold leading-snug text-ink-900 group-hover:text-brand-700 transition-colors">
+                      {/* Ideal For Badge */}
+                      <div className="mt-2.5">
+                        <span className="inline-flex items-center text-[11px] font-bold text-ink-700 bg-ink-100/80 px-2.5 py-1 rounded-md">
+                          {prod.idealFor}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display mt-2 text-[16.5px] font-bold leading-snug text-ink-900 group-hover:text-brand-700 transition-colors">
                         {prod.name}
                       </h3>
 
@@ -654,6 +840,18 @@ export default function HomePage() {
                         <Sparkles className="w-3 h-3 mt-px shrink-0 text-brand-600" />
                         {prod.highlight}
                       </p>
+
+                      {/* 3 Spec Badges */}
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {prod.specPills.map((pill, pi) => (
+                          <span
+                            key={pi}
+                            className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 ring-1 ring-brand-200/60"
+                          >
+                            {pill}
+                          </span>
+                        ))}
+                      </div>
 
                       <ul className="mt-4 space-y-1.5">
                         {prod.features.map((f, fi) => (
@@ -680,14 +878,33 @@ export default function HomePage() {
                           </div>
                         </div>
 
-                        <button
-                          onClick={() => setInquiryModal(prod)}
-                          className="group/btn mt-4 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-ink-950 hover:bg-brand-700 text-white font-bold text-[12.5px] transition-all active:scale-[0.98] cursor-pointer"
-                        >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          Inquire Now / Book Demo
-                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-0.5" />
-                        </button>
+                        {/* EMI pill */}
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 ring-1 ring-emerald-200/80 px-2.5 py-1 rounded-lg">
+                          <span>💳</span>
+                          <span>No-Cost EMI from <strong className="text-emerald-950 font-black">{prod.emi}</strong></span>
+                        </div>
+
+                        {/* Dual Action CTAs */}
+                        <div className="mt-4 flex gap-2">
+                          <button
+                            onClick={() => setInquiryModal(prod)}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-ink-950 hover:bg-brand-700 text-white font-bold text-xs transition-all active:scale-[0.98] cursor-pointer shadow-sm"
+                          >
+                            <ShoppingBag className="w-3.5 h-3.5" />
+                            Book Demo
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                          <a
+                            href={`https://wa.me/919440012345?text=${encodeURIComponent(`Hi Renewable Energies, I want a quote for ${prod.name} (₹${inr(prod.price)}). Please send details.`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-[0.98]"
+                            title="WhatsApp Quote"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5 fill-white" />
+                            <span className="hidden sm:inline">WhatsApp</span>
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -1286,6 +1503,30 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* ============================================================
+          6 · MOBILE STICKY CONVERSION BAR (visible on mobile only)
+          ============================================================ */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 backdrop-blur-xl border-t border-ink-200/90 p-2.5 shadow-2xl safe-area-bottom">
+        <div className="flex items-center gap-2">
+          <a
+            href={`https://wa.me/919440012345?text=${encodeURIComponent('Hi Renewable Energies, I want to get a quote / consultation for Solar / Water Softener.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-[0.98]"
+          >
+            <MessageSquare className="w-4 h-4 fill-white" />
+            WhatsApp Quote
+          </a>
+          <a
+            href={BRAND.phoneHref}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-ink-950 hover:bg-ink-800 text-white font-bold text-xs shadow-sm transition-all active:scale-[0.98]"
+          >
+            <PhoneCall className="w-4 h-4 text-brand-300" />
+            Call Engineer
+          </a>
+        </div>
+      </div>
     </div>
   )
 }

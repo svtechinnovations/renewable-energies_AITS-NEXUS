@@ -79,6 +79,60 @@ export const INITIAL_REVIEWS: ReviewItem[] = [
 ]
 
 /* ============================================================
+   SOLAR CALCULATOR TIERS
+   ============================================================ */
+
+export interface SolarTier {
+  id: string
+  label: string
+  range: string
+  systemSize: string
+  subsidy: number
+  oldBill: string
+  newBill: string
+  fiveYearSavings: string
+  unitsPerMonth: string
+  badge?: string
+}
+
+export const SOLAR_CALCULATOR_TIERS: SolarTier[] = [
+  {
+    id: 'tier-1',
+    label: '₹1,500 – ₹2,500',
+    range: 'Small Home / 1–2 BHK',
+    systemSize: '2 kW Rooftop Solar',
+    subsidy: 60000,
+    oldBill: '₹2,000',
+    newBill: '₹80 – ₹120',
+    fiveYearSavings: '₹1,15,000',
+    unitsPerMonth: '~240 units/mo',
+  },
+  {
+    id: 'tier-2',
+    label: '₹2,500 – ₹5,000',
+    range: 'Independent House / 3–4 BHK',
+    systemSize: '3 kW Rooftop Solar',
+    subsidy: 78000,
+    oldBill: '₹3,800',
+    newBill: '₹100 – ₹150',
+    fiveYearSavings: '₹2,15,000',
+    unitsPerMonth: '~360 units/mo',
+    badge: 'Most Popular',
+  },
+  {
+    id: 'tier-3',
+    label: '₹5,000 – ₹10,000+',
+    range: 'Villas, Clinics & Commercial',
+    systemSize: '5 kW Rooftop Solar',
+    subsidy: 78000,
+    oldBill: '₹7,500',
+    newBill: '₹250 – ₹400',
+    fiveYearSavings: '₹4,30,000',
+    unitsPerMonth: '~600 units/mo',
+  },
+]
+
+/* ============================================================
    D2C STORE PRODUCTS
    ============================================================ */
 
@@ -94,6 +148,9 @@ export interface CatalogProduct {
   reviewsCount: number
   badge: string
   highlight: string
+  idealFor: string
+  specPills: string[]
+  emi: string
   inStock: boolean
   features: string[]
   /** Presentational: icon tile treatment for this product */
@@ -119,6 +176,9 @@ export const CATALOG: CatalogProduct[] = [
     reviewsCount: 64,
     badge: 'Bestseller',
     highlight: '540W Half-cut cells · 25-Year Warranty',
+    idealFor: '🏡 2–3 BHK Independent Rooftops',
+    specPills: ['Tier-1 Mono PERC', '25-Yr Panel Warranty', '🛡️ QR Sealed'],
+    emi: '₹1,250/mo',
     inStock: true,
     features: [
       'High-efficiency monocrystalline',
@@ -142,6 +202,9 @@ export const CATALOG: CatalogProduct[] = [
     reviewsCount: 42,
     badge: 'Top Rated',
     highlight: '100L Resin Column · Automatic Backwash',
+    idealFor: '🚿 Independent Villas & Hard Borewells',
+    specPills: ['100L High-Exchange Resin', '5-Yr Valve Warranty', '🛡️ QR Sealed'],
+    emi: '₹1,950/mo',
     inStock: true,
     features: [
       'Converts hard borewell water to 0 GPG',
@@ -165,6 +228,9 @@ export const CATALOG: CatalogProduct[] = [
     reviewsCount: 51,
     badge: 'Popular',
     highlight: '98% TDS Rejection · SS 304 Skid',
+    idealFor: '🏢 Offices, Clinics & Large Families',
+    specPills: ['Dow Filmtec Membrane', 'SS 304 Skid & Tank', '🛡️ QR Sealed'],
+    emi: '₹870/mo',
     inStock: true,
     features: [
       'Dow Filmtec high-recovery membrane',
@@ -188,6 +254,9 @@ export const CATALOG: CatalogProduct[] = [
     reviewsCount: 38,
     badge: 'Essential',
     highlight: 'Dry-Run Sensor · Phase Protection',
+    idealFor: '⚡ Agricultural & Overhead Borewell Pumps',
+    specPills: ['Dry-Run Cutoff Sensor', 'IP65 Weatherproof Box', '🛡️ QR Sealed'],
+    emi: '₹590/mo',
     inStock: true,
     features: [
       'Protects motors from single phasing',
@@ -211,6 +280,9 @@ export const CATALOG: CatalogProduct[] = [
     reviewsCount: 29,
     badge: 'Eco Pick',
     highlight: 'Zero Salt · Zero Chemical Injections',
+    idealFor: '🌱 Apartments with Zero Salt Maintenance',
+    specPills: ['Zero Salt Consumables', 'Pipe Surface Mounted', '🛡️ QR Sealed'],
+    emi: '₹280/mo',
     inStock: true,
     features: [
       'Pipe-mounted inductive frequency',
@@ -234,6 +306,9 @@ export const CATALOG: CatalogProduct[] = [
     reviewsCount: 19,
     badge: 'Heavy Duty',
     highlight: 'Pure Sine Wave · Dual MPPT Charger',
+    idealFor: '🏭 Farmhouses, Clinics & Unstable Grids',
+    specPills: ['Pure Sine Wave MPPT', '48V/96V Battery Ready', '🛡️ QR Sealed'],
+    emi: '₹3,150/mo',
     inStock: true,
     features: [
       'Handles heavy AC & motor startup loads',
