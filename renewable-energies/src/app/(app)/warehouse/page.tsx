@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/lib/AuthContext'
 import { formatCurrency, formatNumber, cn } from '@/lib/utils'
 import { Warehouse, Package, TrendingUp, IndianRupee, Search } from 'lucide-react'
+import VisualChart from '@/components/charts/VisualChart'
 
 export default function WarehousePage() {
   const { supabase } = useAuth()
@@ -76,23 +77,133 @@ export default function WarehousePage() {
         ))}
       </div>
 
-      {/* Category bars */}
+      {/* Inventory analytics — derived from the products already loaded */}
+      <div className="grid gap-4 grid-cols-1 xl:grid-cols-3">
+        <VisualChart
+          type="doughnut"
+          title="Available Stock by Category"
+          description="Units ready to sell, per category"
+          labels={categories.filter((c: string) => c !== 'All')}
+          series={[{
+            label: 'Available',
+            values: categories
+              .filter((c: string) => c !== 'All')
+              .map((cat: string) => products
+                .filter((p: any) => p.category === cat)
+                .reduce((s, p) => s + Math.max(0, p.total_quantity - p.sold_quantity), 0)),
+            color: '#34d399',
+          }]}
+          height={150}
+          showValuesList
+        />
+        <div className="xl:col-span-2">
+          <VisualChart
+            type="bar"
+            title="Received vs Sold"
+            description="Throughput by category"
+            labels={categories.filter((c: string) => c !== 'All')}
+            series={[
+              {
+                label: 'Received',
+                values: categories.filter((c: string) => c !== 'All').map((cat: string) =>
+                  products.filter((p: any) => p.category === cat).reduce((s, p) => s + p.total_quantity, 0)),
+                color: '#60a5fa',
+              },
+              {
+                label: 'Sold',
+                values: categories.filter((c: string) => c !== 'All').map((cat: string) =>
+                  products.filter((p: any) => p.category === cat).reduce((s, p) => s + p.sold_quantity, 0)),
+                color: '#34d399',
+              },
+            ]}
+            height={150}
+          />
+        </div>
+      </div>
+
+      {/* Category breakdown — click a card to filter the list below */}
       <div className="card p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-4">Stock by Category</h2>
-        <div className="space-y-3">
-          {Array.from(new Set(products.map((p: any) => p.category))).map(cat => {
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <h2 className="text-sm font-semibold text-slate-900">Stock by Category</h2>
+          <p className="text-xs text-slate-400">
+            {products.length} products · click a category to filter below
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          {categories.filter(c => c !== 'All').map((cat: any) => {
             const catProducts = products.filter((p: any) => p.category === cat)
-            const catAvail = catProducts.reduce((s, p) => s + (p.total_quantity - p.sold_quantity), 0)
-            const catTotal = catProducts.reduce((s, p) => s + p.total_quantity, 0)
-            const pct = catTotal > 0 ? Math.round((catAvail / catTotal) * 100) : 0
+            const received = catProducts.reduce((s, p) => s + p.total_quantity, 0)
+            const sold = catProducts.reduce((s, p) => s + p.sold_quantity, 0)
+            const available = received - sold
+            const pct = received > 0 ? Math.round((available / received) * 100) : 0
+
+            // One plain-language label per state, so no colour-guessing is needed
+            const status =
+              received === 0 ? { label: 'Not yet received', cls: 'bg-slate-100 text-slate-600' }
+              : available === 0 ? { label: 'Out of stock', cls: 'bg-red-100 text-red-700' }
+              : available <= 5 ? { label: 'Low stock', cls: 'bg-orange-100 text-orange-700' }
+              : pct <= 20 ? { label: 'Running low', cls: 'bg-amber-100 text-amber-700' }
+              : { label: 'Healthy', cls: 'bg-emerald-100 text-emerald-700' }
+
+            const barColor =
+              available === 0 ? 'bg-red-400'
+              : available <= 5 || pct <= 20 ? 'bg-amber-400'
+              : 'bg-emerald-500'
+
+            const isActive = categoryFilter === cat
+
             return (
-              <div key={String(cat)}>
-                <div className="flex items-center justify-between text-sm mb-1.5">
-                  <span className="text-slate-700 font-medium">{String(cat)}</span>
-                  <span className="text-slate-500 text-xs">{formatNumber(catAvail)} / {formatNumber(catTotal)} units</span>
+              <div
+                key={String(cat)}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isActive}
+                onClick={() => setCategoryFilter(isActive ? 'All' : cat)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setCategoryFilter(isActive ? 'All' : cat)
+                  }
+                }}
+                className={cn(
+                  'rounded-xl border p-4 text-left transition-all cursor-pointer hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400',
+                  isActive ? 'border-green-400 bg-green-50/50 ring-1 ring-green-300' : 'border-slate-200 bg-white hover:border-slate-300'
+                )}
+              >
+                {/* 1 — what category, and is it fine? */}
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-900 leading-tight">{String(cat)}</p>
+                  <span className={cn('text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0', status.cls)}>
+                    {status.label}
+                  </span>
                 </div>
-                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div className={cn('h-full rounded-full transition-all', pct > 50 ? 'bg-green-500' : pct > 20 ? 'bg-yellow-500' : 'bg-red-500')} style={{ width: `${pct}%` }} />
+
+                {/* 2 — the one number that matters */}
+                <p className="mt-3 text-3xl font-bold text-slate-900 leading-none">
+                  {formatNumber(available)}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">units available right now</p>
+
+                {/* 3 — how full is the shelf (left = sold, right = available) */}
+                <div className="mt-3.5 flex items-center gap-2">
+                  <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden flex">
+                    <div className="h-full bg-slate-300" style={{ width: `${100 - pct}%` }} />
+                    <div className={cn('h-full', barColor)} style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="text-xs font-semibold text-slate-600 tabular-nums w-9 text-right">
+                    {pct}%
+                  </span>
+                </div>
+
+                {/* 4 — the raw counts behind the numbers above */}
+                <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="text-slate-500">
+                    <strong className="text-slate-800 font-semibold">{formatNumber(sold)}</strong> sold
+                  </span>
+                  <span className="text-slate-500">
+                    of <strong className="text-slate-800 font-semibold">{formatNumber(received)}</strong> received
+                  </span>
                 </div>
               </div>
             )
@@ -100,54 +211,93 @@ export default function WarehousePage() {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="card p-4 flex flex-col sm:flex-row gap-3">
+      {/* Search + which category is showing */}
+      <div className="card p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
             className="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-green-400 outline-none" />
         </div>
-        <div className="flex gap-2 flex-wrap">
-          {categories.map(cat => (
-            <button key={String(cat)} onClick={() => setCategoryFilter(String(cat))}
-              className={cn('px-3 py-1.5 text-xs font-medium rounded-lg transition-colors', categoryFilter === cat ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}>
-              {String(cat)}
-            </button>
-          ))}
-        </div>
+        {categoryFilter !== 'All' && (
+          <div className="flex items-center gap-2 text-xs shrink-0">
+            <span className="text-slate-400">Showing</span>
+            <span className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 font-semibold px-2.5 py-1.5 rounded-lg">
+              {categoryFilter}
+              <button
+                onClick={() => setCategoryFilter('All')}
+                aria-label="Clear category filter"
+                className="text-green-600 hover:text-green-900 cursor-pointer leading-none"
+              >
+                ×
+              </button>
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Product list header */}
+      <div className="flex items-baseline justify-between px-1">
+        <h2 className="text-sm font-semibold text-slate-900">
+          {categoryFilter === 'All' ? 'All Products' : categoryFilter}
+        </h2>
+        <p className="text-xs text-slate-400">
+          {filtered.length} {filtered.length === 1 ? 'product' : 'products'}
+        </p>
       </div>
 
       {/* Product cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((product: any) => {
           const available = product.total_quantity - product.sold_quantity
-          const pct = product.total_quantity > 0 ? (available / product.total_quantity) * 100 : 0
+          const pct = product.total_quantity > 0 ? Math.round((available / product.total_quantity) * 100) : 0
           const isOut = available === 0
           const isLow = available > 0 && available <= 5
+
+          const status = isOut
+            ? { label: 'Out of stock', cls: 'bg-red-100 text-red-700' }
+            : isLow
+            ? { label: 'Low stock', cls: 'bg-orange-100 text-orange-700' }
+            : { label: 'In stock', cls: 'bg-emerald-100 text-emerald-700' }
+
           return (
             <div key={product.id} className={cn('card p-5 card-hover transition-all', isOut && 'border-red-200 bg-red-50/30')}>
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1 min-w-0">
+              {/* 1 — what is it */}
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-900 truncate">{product.name}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">{product.company?.name ?? '—'}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {product.company?.name ?? '—'} · {product.category}
+                  </p>
                 </div>
-                <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full ml-2 shrink-0',
-                  isOut ? 'bg-red-100 text-red-600' : isLow ? 'bg-orange-100 text-orange-600' : 'bg-slate-100 text-slate-500')}>
-                  {isOut ? 'Out' : isLow ? 'Low' : product.category}
+                <span className={cn('text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0', status.cls)}>
+                  {status.label}
                 </span>
               </div>
-              <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
-                <div className={cn('h-full rounded-full transition-all', pct > 50 ? 'bg-green-500' : pct > 20 ? 'bg-yellow-500' : 'bg-red-500')} style={{ width: `${pct}%` }} />
+
+              {/* 2 — the one number that matters */}
+              <p className={cn('mt-3 text-3xl font-bold leading-none', isOut ? 'text-red-600' : 'text-slate-900')}>
+                {formatNumber(available)}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                available · {formatNumber(product.sold_quantity)} of {formatNumber(product.total_quantity)} sold
+              </p>
+
+              {/* 3 — how full is the shelf */}
+              <div className="mt-3.5 flex items-center gap-2">
+                <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden flex">
+                  <div className="h-full bg-slate-300" style={{ width: `${100 - pct}%` }} />
+                  <div
+                    className={cn('h-full', isOut ? 'bg-red-400' : isLow ? 'bg-amber-400' : 'bg-emerald-500')}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <span className="text-xs font-semibold text-slate-600 tabular-nums w-9 text-right">{pct}%</span>
               </div>
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-2xl font-bold text-slate-900">{formatNumber(available)}</p>
-                  <p className="text-xs text-slate-400">of {formatNumber(product.total_quantity)} available</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-slate-900">{formatCurrency(product.selling_price)}</p>
-                  <p className="text-xs text-slate-400">per unit</p>
-                </div>
+
+              {/* 4 — price */}
+              <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span className="text-sm font-semibold text-slate-900">{formatCurrency(product.selling_price)}</span>
+                <span className="text-xs text-slate-400">per unit</span>
               </div>
             </div>
           )

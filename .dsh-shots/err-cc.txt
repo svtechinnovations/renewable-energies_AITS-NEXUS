@@ -1,0 +1,2 @@
+124258 bytes written to file C:\Users\barna\Desktop\StockOverflow\.dsh-shots\chartcheck.png
+[10660:15308:1006/070627.503:ERROR:chrome\browser\web_applications\externally_managed_app_manager.cc:680] https://mail.google.com/mail/installwebapp?usp=chrome_default from install source 1 failed to install with reason 21

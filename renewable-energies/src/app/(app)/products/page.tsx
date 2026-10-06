@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/lib/AuthContext'
-import { formatCurrency, formatNumber, cn } from '@/lib/utils'
+import { formatCurrency, formatCurrencyShort, formatNumber, cn } from '@/lib/utils'
 import { Plus, Search, Package, Pencil, X, Loader2, ChevronDown } from 'lucide-react'
+import VisualChart from '@/components/charts/VisualChart'
 
 const CATEGORIES = ['Solar System', 'Water Softener', 'Scaler', 'Control Panel', 'RO System', 'Other']
 
@@ -80,6 +81,22 @@ export default function ProductsPage() {
     (p.company?.name ?? '').toLowerCase().includes(search.toLowerCase())
   )
 
+  /* Category rollup for the analytics charts — no extra queries. */
+  const stockByCategory = Object.entries(
+    products.reduce<Record<string, { value: number; received: number; sold: number }>>((acc, p) => {
+      const key = p.category ?? 'Uncategorised'
+      const entry = acc[key] ?? { value: 0, received: 0, sold: 0 }
+      entry.value += Math.max(0, (p.total_quantity ?? 0) - (p.sold_quantity ?? 0)) * (p.selling_price ?? 0)
+      entry.received += p.total_quantity ?? 0
+      entry.sold += p.sold_quantity ?? 0
+      acc[key] = entry
+      return acc
+    }, {})
+  )
+    .map(([name, v]) => ({ name, ...v }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 7)
+
   if (loading) return (
     <div className="space-y-5 fade-in">
       <div className="h-8 w-40 bg-slate-100 rounded-lg animate-pulse" />
@@ -106,6 +123,33 @@ export default function ProductsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
             className="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-green-400 outline-none" />
+        </div>
+      </div>
+
+      {/* Inventory analytics — derived from the products already loaded */}
+      <div className="grid gap-4 grid-cols-1 xl:grid-cols-3">
+        <VisualChart
+          type="doughnut"
+          title="Stock Value by Category"
+          description="Capital held per product category"
+          labels={stockByCategory.map(c => c.name)}
+          series={[{ label: 'Value', values: stockByCategory.map(c => c.value), color: '#34d399' }]}
+          formatValue={formatCurrencyShort}
+          height={150}
+          showValuesList
+        />
+        <div className="xl:col-span-2">
+          <VisualChart
+            type="bar"
+            title="Units Received vs Sold"
+            description="How much of each category has moved"
+            labels={stockByCategory.map(c => c.name)}
+            series={[
+              { label: 'Received', values: stockByCategory.map(c => c.received), color: '#60a5fa' },
+              { label: 'Sold', values: stockByCategory.map(c => c.sold), color: '#34d399' },
+            ]}
+            height={150}
+          />
         </div>
       </div>
 

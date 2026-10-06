@@ -4,9 +4,8 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/lib/AuthContext'
 import { formatCurrency, formatNumber, getRiskColor, getRiskDot, cn } from '@/lib/utils'
 import { AlertTriangle, Search } from 'lucide-react'
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts'
+import VisualChart from '@/components/charts/VisualChart'
 
-const RISK_COLORS: Record<string, string> = { 'Healthy': '#16a34a', 'Slow Moving': '#ca8a04', 'At Risk': '#ea580c', 'Dead Stock': '#dc2626' }
 const RECOMMENDATIONS: Record<string, string> = {
   'Healthy': 'Keep monitoring stock levels.',
   'Slow Moving': 'Consider a promotion or bundle deal.',
@@ -36,13 +35,6 @@ export default function DeadStockPage() {
   const slowCount = products.filter(p => p.risk_level === 'Slow Moving').length
   const healthyCount = products.filter(p => p.risk_level === 'Healthy').length
   const totalCapitalLocked = products.filter(p => p.risk_level !== 'Healthy').reduce((sum, p) => sum + (p.capital_locked ?? 0), 0)
-
-  const pieData = [
-    { name: 'Healthy', value: healthyCount, color: RISK_COLORS['Healthy'] },
-    { name: 'Slow Moving', value: slowCount, color: RISK_COLORS['Slow Moving'] },
-    { name: 'At Risk', value: atRiskCount, color: RISK_COLORS['At Risk'] },
-    { name: 'Dead Stock', value: deadCount, color: RISK_COLORS['Dead Stock'] },
-  ].filter(d => d.value > 0)
 
   if (loading) return (
     <div className="space-y-5 fade-in">
@@ -82,16 +74,18 @@ export default function DeadStockPage() {
         <div className="card p-5">
           <h2 className="text-sm font-semibold text-slate-900 mb-1">Risk Distribution</h2>
           <p className="text-xs text-slate-400 mb-4">All {products.length} products</p>
-          {pieData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
-                  {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                </Pie>
-                <Tooltip contentStyle={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 12 }} />
-                <Legend iconType="circle" iconSize={8} formatter={(v) => <span className="text-xs text-slate-600">{v}</span>} />
-              </PieChart>
-            </ResponsiveContainer>
+          {products.length > 0 ? (
+            <VisualChart
+              type="doughnut"
+              labels={['Healthy', 'Slow Moving', 'At Risk', 'Dead Stock']}
+              series={[{
+                label: 'Products',
+                values: [healthyCount, slowCount, atRiskCount, deadCount],
+                color: '#34d399',
+              }]}
+              height={190}
+              showValuesList
+            />
           ) : (
             <div className="flex items-center justify-center h-40 text-slate-300 text-sm">No products yet</div>
           )}

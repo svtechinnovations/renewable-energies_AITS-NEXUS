@@ -40,7 +40,12 @@ export default function SalesChart({ data }: { data: ChartData[] }) {
           ]}
           cursor={{ fill: '#f8fafc' }}
         />
-        <Bar dataKey="sales" fill="#16a34a" radius={[4, 4, 0, 0]} />
+        {/*
+          The entry animation is disabled deliberately: react-smooth's tween can
+          leave the bars at zero height, which renders an empty plot with axes.
+          Rendering them at full height immediately is the reliable behaviour.
+        */}
+        <Bar dataKey="sales" fill="#16a34a" radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   )

@@ -16,6 +16,16 @@ export function formatNumber(num: number): string {
   return new Intl.NumberFormat('en-IN').format(num)
 }
 
+/** Axis-friendly currency: ₹1.2L / ₹3.4Cr, so chart ticks stay short. */
+export function formatCurrencyShort(amount: number): string {
+  const n = Number.isFinite(amount) ? amount : 0
+  const abs = Math.abs(n)
+  if (abs >= 10000000) return `₹${(n / 10000000).toFixed(abs >= 100000000 ? 0 : 1)}Cr`
+  if (abs >= 100000) return `₹${(n / 100000).toFixed(abs >= 1000000 ? 0 : 1)}L`
+  if (abs >= 1000) return `₹${(n / 1000).toFixed(abs >= 10000 ? 0 : 1)}K`
+  return `₹${Math.round(n)}`
+}
+
 export function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-IN', {
     day: '2-digit',

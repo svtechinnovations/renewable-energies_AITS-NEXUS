@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useAuth } from '@/lib/AuthContext'
-import { formatCurrency, formatDate, cn } from '@/lib/utils'
+import { formatCurrency, formatCurrencyShort, formatDate, cn } from '@/lib/utils'
 import {
   Plus, Search, ShoppingCart, X, Loader2, ChevronDown, CheckCircle,
   MapPin, Phone, QrCode, ScanLine, AlertCircle
 } from 'lucide-react'
 import dynamic from 'next/dynamic'
+import VisualChart from '@/components/charts/VisualChart'
 
 // Dynamically import the QR scanner (requires browser camera API — no SSR)
 const QrScanner = dynamic(() => import('@/components/QrScanner'), { ssr: false })
@@ -195,6 +196,18 @@ export default function SalesPage() {
   const cashSales = sales.filter(s => s.payment_mode === 'Cash').reduce((sum, s) => sum + (s.total_amount ?? 0), 0)
   const onlineSales = sales.filter(s => s.payment_mode === 'Online').reduce((sum, s) => sum + (s.total_amount ?? 0), 0)
 
+  /* Chart series derived from the sales already loaded — no extra queries.
+     Grouped by category so owners can see where revenue actually comes from. */
+  const categoryRevenue = Object.entries(
+    sales.reduce<Record<string, number>>((acc, s) => {
+      const key = s.product?.name ? String(s.product.name).split(' ').slice(0, 2).join(' ') : 'Unassigned'
+      acc[key] = (acc[key] ?? 0) + (s.total_amount ?? 0)
+      return acc
+    }, {})
+  )
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+
   if (loading) return (
     <div className="space-y-5 fade-in">
       <div className="h-8 w-40 bg-slate-100 rounded-lg animate-pulse" />
@@ -280,6 +293,32 @@ export default function SalesPage() {
           <span className="text-[11px] text-slate-400 mt-0.5 block">
             On-site collections
           </span>
+        </div>
+      </div>
+
+      {/* 2b. CHART PANEL — payment split + revenue by product */}
+      <div className="grid gap-4 grid-cols-1 xl:grid-cols-3">
+        <VisualChart
+          type="doughnut"
+          title="Payment Mode Split"
+          description="How customers paid"
+          labels={['Online', 'Cash']}
+          series={[{ label: 'Collected', values: [onlineSales, cashSales], color: '#34d399' }]}
+          formatValue={formatCurrencyShort}
+          height={150}
+          showValuesList
+        />
+        <div className="xl:col-span-2">
+          <VisualChart
+            type="bar"
+            title="Revenue by Product"
+            description="Top earners across all recorded sales"
+            labels={categoryRevenue.map(([name]) => name)}
+            series={[{ label: 'Revenue', values: categoryRevenue.map(([, v]) => v), color: '#60a5fa' }]}
+            formatValue={formatCurrencyShort}
+            height={150}
+            showLegend={false}
+          />
         </div>
       </div>
 
