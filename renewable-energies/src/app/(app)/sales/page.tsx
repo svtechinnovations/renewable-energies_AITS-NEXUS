@@ -71,13 +71,26 @@ export default function SalesPage() {
   const selectedProduct = products.find(p => p.id === form.product_id)
   const availableQty = selectedProduct ? selectedProduct.total_quantity - selectedProduct.sold_quantity : 0
 
-  function openModal() {
+  function openQrSale() {
     setForm({ customer_name: '', customer_phone: '', customer_address: '', product_id: '', quantity_sold: '1', sale_date: new Date().toISOString().split('T')[0], payment_mode: 'Cash' })
     setScannedItem(null)
     setScanError(null)
     setSuccess(false)
     setSaleMode('qr')
+    setShowScanner(true)
+  }
+
+  function openManualSale() {
+    setForm({ customer_name: '', customer_phone: '', customer_address: '', product_id: '', quantity_sold: '1', sale_date: new Date().toISOString().split('T')[0], payment_mode: 'Cash' })
+    setScannedItem(null)
+    setScanError(null)
+    setSuccess(false)
+    setSaleMode('manual')
     setShowModal(true)
+  }
+
+  function openModal() {
+    openQrSale()
   }
 
   // ─── QR scan handler ────────────────────────────────────────────────────
@@ -86,8 +99,11 @@ export default function SalesPage() {
     setScanning(true)
     setScanError(null)
 
-    // Token is the UUID stored in the QR code
-    const token = rawToken.trim()
+    // Token is the UUID stored in the QR code (support raw token or url)
+    let token = rawToken.trim()
+    if (token.includes('/')) {
+      token = token.split('/').pop() || token
+    }
 
     const { data, error } = await supabase
       .from('inventory_items')
@@ -98,18 +114,21 @@ export default function SalesPage() {
     if (error || !data) {
       setScanError('⚠️ QR code not recognized. This product is not registered in the system.')
       setScanning(false)
+      setShowModal(true)
       return
     }
 
     if (data.status === 'SOLD') {
       setScanError('🚫 This unit is already SOLD. The QR code has been used. Do NOT sell this product.')
       setScanning(false)
+      setShowModal(true)
       return
     }
 
     if (data.status === 'INSTALLED') {
       setScanError('🚫 This unit is already marked as INSTALLED at a customer site.')
       setScanning(false)
+      setShowModal(true)
       return
     }
 
@@ -123,7 +142,9 @@ export default function SalesPage() {
       price: product.selling_price,
     })
     setForm(f => ({ ...f, product_id: product.id }))
+    setSaleMode('qr')
     setScanning(false)
+    setShowModal(true)
   }, [supabase])
 
   // ─── Submit ──────────────────────────────────────────────────────────────
@@ -238,13 +259,22 @@ export default function SalesPage() {
             Customer transactions, invoices &amp; dispatch records
           </p>
         </div>
-        <button
-          onClick={openModal}
-          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm shadow-emerald-600/20 transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Record New Sale</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          <button
+            onClick={openQrSale}
+            className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm shadow-emerald-600/20 transition-all cursor-pointer active:scale-98"
+          >
+            <ScanLine className="w-4 h-4" />
+            <span>Scan QR to Sell</span>
+          </button>
+          <button
+            onClick={openManualSale}
+            className="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-all cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-slate-500" />
+            <span>Manual Sale</span>
+          </button>
+        </div>
       </div>
 
       {/* 2. SUMMARY METRICS */}
@@ -479,60 +509,75 @@ export default function SalesPage() {
                 {saleMode === 'qr' && (
                   <div>
                     {!scannedItem ? (
-                      <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center space-y-3">
-                        <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mx-auto">
-                          <QrCode className="w-6 h-6 text-emerald-600" />
+                      <div className="border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center space-y-3.5">
+                        <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mx-auto">
+                          <QrCode className="w-6 h-6" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">Scan Product QR Code</p>
+                          <p className="text-sm font-bold text-slate-800">Scan Product QR Code First</p>
                           <p className="text-xs text-slate-400 mt-0.5">
-                            Point the camera at the VOID sticker label on the box
+                            Scan the VOID sticker on the unit to unlock customer details entry
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => { setScanError(null); setShowScanner(true) }}
                           disabled={scanning}
-                          className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-lg transition disabled:opacity-60"
+                          className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold px-5 py-3 rounded-xl transition shadow-md active:scale-98 cursor-pointer disabled:opacity-60"
                         >
                           {scanning ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
                           ) : (
                             <ScanLine className="w-4 h-4" />
                           )}
-                          {scanning ? 'Looking up…' : 'Open Camera & Scan'}
+                          {scanning ? 'Looking up product…' : 'Open Camera / Snap QR'}
                         </button>
 
                         {/* Scan error */}
                         {scanError && (
-                          <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 flex items-start gap-2 text-left">
+                          <div className="bg-red-50 border border-red-200 rounded-xl p-3 flex items-start gap-2 text-left">
                             <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                             <p className="text-xs text-red-700">{scanError}</p>
                           </div>
                         )}
+
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setShowModal(false)}
+                            className="text-xs text-slate-400 hover:text-slate-600 underline cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       </div>
                     ) : (
                       /* Scanned item confirmation card */
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                            ✅ QR Verified — Unit is IN STOCK
+                      <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 uppercase tracking-wider">
+                            <CheckCircle className="w-4 h-4 text-emerald-600" />
+                            Product Verified &amp; In Stock
                           </span>
                           <button
                             type="button"
-                            onClick={() => { setScannedItem(null); setScanError(null) }}
-                            className="text-emerald-400 hover:text-red-500 transition"
+                            onClick={() => { setScannedItem(null); setScanError(null); setShowScanner(true) }}
+                            className="text-xs text-emerald-700 hover:text-emerald-900 underline font-semibold cursor-pointer"
                           >
-                            <X className="w-4 h-4" />
+                            Scan Different Unit
                           </button>
                         </div>
-                        <p className="text-sm font-bold text-slate-900">{scannedItem.productName}</p>
-                        <p className="text-xs text-emerald-700 font-semibold mt-0.5">
-                          ₹{scannedItem.price.toLocaleString('en-IN')} / unit
-                        </p>
-                        <p className="text-[10px] text-slate-400 font-mono mt-1">
-                          Token: {scannedItem.token.slice(0, 16).toUpperCase()}…
-                        </p>
+                        <div className="flex items-baseline justify-between">
+                          <div>
+                            <p className="text-sm font-bold text-slate-900">{scannedItem.productName}</p>
+                            <p className="text-[10.5px] text-slate-500 font-mono mt-0.5">
+                              Token: {scannedItem.token.slice(0, 16)}…
+                            </p>
+                          </div>
+                          <span className="text-sm font-bold text-emerald-700 font-mono">
+                            ₹{scannedItem.price.toLocaleString('en-IN')}
+                          </span>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -547,7 +592,7 @@ export default function SalesPage() {
                         required
                         value={form.product_id}
                         onChange={e => setForm(f => ({ ...f, product_id: e.target.value, quantity_sold: '1' }))}
-                        className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 outline-none appearance-none bg-white"
+                        className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 outline-none appearance-none bg-white"
                       >
                         <option value="">Select product</option>
                         {products.filter(p => p.total_quantity - p.sold_quantity > 0).map(p => (
@@ -578,7 +623,7 @@ export default function SalesPage() {
                         max={availableQty || 999}
                         value={form.quantity_sold}
                         onChange={e => setForm(f => ({ ...f, quantity_sold: e.target.value }))}
-                        className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 outline-none"
+                        className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 outline-none"
                         placeholder="1"
                       />
                     </div>
@@ -589,118 +634,142 @@ export default function SalesPage() {
                         type="date"
                         value={form.sale_date}
                         onChange={e => setForm(f => ({ ...f, sale_date: e.target.value }))}
-                        className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 outline-none"
+                        className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 outline-none"
                       />
                     </div>
                   </div>
                 )}
 
-                {/* Sale date for QR mode */}
-                {saleMode === 'qr' && (
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">Sale Date *</label>
-                    <input
-                      required
-                      type="date"
-                      value={form.sale_date}
-                      onChange={e => setForm(f => ({ ...f, sale_date: e.target.value }))}
-                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 outline-none"
-                    />
-                  </div>
-                )}
+                {/* ── SPACES TO ADD CUSTOMER DETAILS & RECORD SALE (shown after QR is scanned or in manual mode) ── */}
+                {(scannedItem || saleMode === 'manual') && (
+                  <div className="space-y-4 pt-3 border-t border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">
+                        {saleMode === 'qr' ? '2' : '✓'}
+                      </span>
+                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        Customer &amp; Dispatch Details
+                      </h4>
+                    </div>
 
-                {/* Customer details */}
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Customer Full Name *</label>
-                  <input
-                    required
-                    value={form.customer_name}
-                    onChange={e => setForm(f => ({ ...f, customer_name: e.target.value }))}
-                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none"
-                    placeholder="e.g. K. Narayana Rao"
-                  />
-                </div>
+                    {/* Customer details */}
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">
+                        Customer Full Name <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        required
+                        autoFocus
+                        value={form.customer_name}
+                        onChange={e => setForm(f => ({ ...f, customer_name: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none bg-slate-50 focus:bg-white"
+                        placeholder="e.g. K. Narayana Rao"
+                      />
+                    </div>
 
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Phone Number *</label>
-                  <input
-                    required
-                    type="tel"
-                    value={form.customer_phone}
-                    onChange={e => setForm(f => ({ ...f, customer_phone: e.target.value }))}
-                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none"
-                    placeholder="+91 98765 43210"
-                  />
-                </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">
+                        Phone Number <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        required
+                        type="tel"
+                        value={form.customer_phone}
+                        onChange={e => setForm(f => ({ ...f, customer_phone: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none bg-slate-50 focus:bg-white"
+                        placeholder="+91 98765 43210"
+                      />
+                    </div>
 
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">
-                    Customer Address / Site Location <span className="text-slate-400 font-normal">(for technician)</span>
-                  </label>
-                  <input
-                    value={form.customer_address}
-                    onChange={e => setForm(f => ({ ...f, customer_address: e.target.value }))}
-                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none"
-                    placeholder="Plot no, street, landmark, town"
-                  />
-                </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1 flex items-center justify-between">
+                        <span>Customer Address / Site Location</span>
+                        <span className="text-[10.5px] text-slate-400 font-normal">Sent to technician for GPS routing</span>
+                      </label>
+                      <div className="relative">
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                        <input
+                          value={form.customer_address}
+                          onChange={e => setForm(f => ({ ...f, customer_address: e.target.value }))}
+                          className="w-full pl-9 pr-3.5 py-2.5 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none bg-slate-50 focus:bg-white"
+                          placeholder="Plot no, street, landmark, town"
+                        />
+                      </div>
+                    </div>
 
-                <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Payment Mode *</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['Cash', 'Online'] as const).map(mode => (
+                    <div className="grid grid-cols-2 gap-3">
+                      {saleMode === 'qr' && (
+                        <div>
+                          <label className="text-xs font-bold text-slate-700 block mb-1">Sale Date *</label>
+                          <input
+                            required
+                            type="date"
+                            value={form.sale_date}
+                            onChange={e => setForm(f => ({ ...f, sale_date: e.target.value }))}
+                            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:border-emerald-500 outline-none"
+                          />
+                        </div>
+                      )}
+
+                      <div className={saleMode === 'manual' ? 'col-span-2' : ''}>
+                        <label className="text-xs font-bold text-slate-700 block mb-1">Payment Mode *</label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(['Cash', 'Online'] as const).map(mode => (
+                            <button
+                              key={mode}
+                              type="button"
+                              onClick={() => setForm(f => ({ ...f, payment_mode: mode }))}
+                              className={cn(
+                                'py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer',
+                                form.payment_mode === mode
+                                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                              )}
+                            >
+                              {mode}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Total preview */}
+                    {saleMode === 'qr' && scannedItem && (
+                      <div className="bg-emerald-50 rounded-xl px-4 py-2.5 flex items-center justify-between border border-emerald-200/80">
+                        <span className="text-xs text-emerald-800 font-semibold">Total Invoice Amount:</span>
+                        <span className="text-sm font-bold text-emerald-950 font-mono">
+                          {formatCurrency(scannedItem.price)}
+                        </span>
+                      </div>
+                    )}
+                    {saleMode === 'manual' && selectedProduct && form.quantity_sold && (
+                      <div className="bg-emerald-50 rounded-xl px-4 py-2.5 flex items-center justify-between border border-emerald-200/80">
+                        <span className="text-xs text-emerald-800 font-semibold">Total Invoice Amount:</span>
+                        <span className="text-sm font-bold text-emerald-950 font-mono">
+                          {formatCurrency(selectedProduct.selling_price * parseInt(form.quantity_sold || '0'))}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex gap-2.5 pt-2">
                       <button
-                        key={mode}
                         type="button"
-                        onClick={() => setForm(f => ({ ...f, payment_mode: mode }))}
-                        className={cn(
-                          'py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer',
-                          form.payment_mode === mode
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-                        )}
+                        onClick={() => setShowModal(false)}
+                        className="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
                       >
-                        {mode}
+                        Cancel
                       </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Total preview */}
-                {saleMode === 'qr' && scannedItem && (
-                  <div className="bg-emerald-50 rounded-lg px-4 py-2.5 flex items-center justify-between border border-emerald-100">
-                    <span className="text-xs text-emerald-800 font-medium">Total Invoice Amount:</span>
-                    <span className="text-sm font-bold text-emerald-950 font-mono">
-                      {formatCurrency(scannedItem.price)}
-                    </span>
+                      <button
+                        type="submit"
+                        disabled={saving}
+                        className="flex-2 flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold py-2.5 rounded-xl transition shadow-md cursor-pointer disabled:opacity-50 active:scale-98"
+                      >
+                        {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                        {saving ? 'Recording Sale...' : 'Record Sale & Dispatch'}
+                      </button>
+                    </div>
                   </div>
                 )}
-                {saleMode === 'manual' && selectedProduct && form.quantity_sold && (
-                  <div className="bg-emerald-50 rounded-lg px-4 py-2.5 flex items-center justify-between border border-emerald-100">
-                    <span className="text-xs text-emerald-800 font-medium">Total Invoice Amount:</span>
-                    <span className="text-sm font-bold text-emerald-950 font-mono">
-                      {formatCurrency(selectedProduct.selling_price * parseInt(form.quantity_sold || '0'))}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowModal(false)}
-                    className="flex-1 px-4 py-2.5 text-xs font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving || (saleMode === 'qr' && !scannedItem)}
-                    className="flex-1 flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    Confirm &amp; Dispatch
-                  </button>
-                </div>
               </form>
             )}
           </div>

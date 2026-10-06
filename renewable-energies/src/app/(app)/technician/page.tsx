@@ -54,7 +54,11 @@ export default function TechnicianPage() {
     setShowScanner(false)
     setQrStates(s => ({ ...s, [verifyingJobId]: 'verifying' }))
 
-    const token = rawToken.trim()
+    // Support raw token or URL
+    let token = rawToken.trim()
+    if (token.includes('/')) {
+      token = token.split('/').pop() || token
+    }
 
     // Look up the inventory item by token
     const { data: item, error } = await supabase
@@ -74,6 +78,7 @@ export default function TechnicianPage() {
     if (!job?.sale_id) {
       // No QR system used when this sale was made — allow pass-through
       setQrStates(s => ({ ...s, [verifyingJobId]: 'verified' }))
+      if (job) openReview(job)
       return
     }
 
@@ -96,6 +101,10 @@ export default function TechnicianPage() {
       .update({ status: 'INSTALLED', installed_at: new Date().toISOString() })
       .eq('id', item.id)
 
+    // Immediately open review modal for this job!
+    if (job) {
+      openReview(job)
+    }
   }, [verifyingJobId, jobs, supabase])
 
   // ─── Review flow ─────────────────────────────────────────────────────────
@@ -222,73 +231,51 @@ export default function TechnicianPage() {
                       </div>
                     )}
 
-                    {/* ── QR Verification section ── */}
-                    <div className="mt-4">
-                      {qrState === 'idle' && (
-                        <button
-                          onClick={() => startVerify(job)}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer active:scale-98"
-                        >
-                          <QrCode className="w-4 h-4 text-emerald-400" />
-                          Verify Product QR Before Installation
-                        </button>
-                      )}
-
-                      {qrState === 'scanning' && (
-                        <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2">
-                          <ScanLine className="w-4 h-4 text-emerald-600 animate-pulse" />
-                          Opening camera…
-                        </div>
-                      )}
-
-                      {qrState === 'verifying' && (
-                        <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2">
-                          <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
-                          Checking token against database…
-                        </div>
-                      )}
-
-                      {qrState === 'verified' && (
-                        <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-                          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span><strong>Product Verified!</strong> QR matches original sold unit. Safe to install.</span>
-                        </div>
-                      )}
-
-                      {qrState === 'tamper' && (
+                    {/* ── Action Section: Scan QR to Make Review ── */}
+                    <div className="mt-4 pt-3.5 border-t border-slate-100">
+                      {qrState === 'tamper' ? (
                         <div className="space-y-2">
-                          <div className="flex items-start gap-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-lg px-3 py-2.5">
+                          <div className="flex items-start gap-2 text-xs text-red-800 bg-red-50 border border-red-300 rounded-xl px-3.5 py-2.5">
                             <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                             <span>{qrError}</span>
                           </div>
                           <button
                             onClick={() => startVerify(job)}
-                            className="text-xs text-slate-500 underline hover:text-slate-700 cursor-pointer"
+                            className="text-xs text-slate-600 underline font-semibold cursor-pointer"
                           >
-                            Try scanning again
+                            Scan again with correct unit QR
+                          </button>
+                        </div>
+                      ) : qrState === 'scanning' ? (
+                        <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2.5">
+                          <ScanLine className="w-4 h-4 text-emerald-600 animate-pulse" />
+                          <span>Opening camera scanner…</span>
+                        </div>
+                      ) : qrState === 'verifying' ? (
+                        <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2.5">
+                          <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+                          <span>Verifying product &amp; loading customer review…</span>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <button
+                            onClick={() => startVerify(job)}
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-sm shadow-emerald-600/25 transition active:scale-[0.98] cursor-pointer"
+                          >
+                            <QrCode className="w-4 h-4 text-emerald-200" />
+                            <span>Scan QR Code to Make Review</span>
+                            <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300 ml-0.5" />
+                          </button>
+
+                          <button
+                            onClick={() => openReview(job)}
+                            className="text-xs text-slate-500 hover:text-slate-800 underline transition cursor-pointer text-center sm:text-right py-1"
+                          >
+                            Skip QR · Direct Review
                           </button>
                         </div>
                       )}
                     </div>
-                  </div>
-
-                  {/* Done button — full width on mobile for easy thumb tapping */}
-                  <div className="w-full sm:w-auto shrink-0 mt-2 sm:mt-0">
-                    <button
-                      onClick={() => openReview(job)}
-                      disabled={!isVerified && qrState !== 'idle'}
-                      className={cn(
-                        'w-full sm:w-auto flex items-center justify-center gap-2 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-sm active:scale-98',
-                        isVerified
-                          ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
-                          : qrState === 'idle'
-                          ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
-                          : 'bg-slate-300 cursor-not-allowed'
-                      )}
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                      {isVerified ? 'Mark Done & Review' : 'Done — Collect Review'}
-                    </button>
                   </div>
                 </div>
               </div>
