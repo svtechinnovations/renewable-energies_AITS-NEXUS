@@ -311,15 +311,15 @@ export default function InventoryPage() {
         {activeTab === 'stock' && (
           <div className="space-y-5">
             {/* Summary KPI cards */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
               {[
                 { label: 'In Stock', value: summary.inStock, color: 'bg-emerald-50 border-emerald-200 text-emerald-700' },
                 { label: 'Sold', value: summary.sold, color: 'bg-amber-50 border-amber-200 text-amber-700' },
                 { label: 'Installed', value: summary.installed, color: 'bg-blue-50 border-blue-200 text-blue-700' },
               ].map((kpi) => (
-                <div key={kpi.label} className={`border rounded-2xl p-4 text-center ${kpi.color}`}>
-                  <p className="text-2xl font-bold">{kpi.value}</p>
-                  <p className="text-xs font-medium mt-0.5">{kpi.label}</p>
+                <div key={kpi.label} className={`border rounded-xl sm:rounded-2xl p-3 sm:p-4 text-center ${kpi.color}`}>
+                  <p className="text-xl sm:text-2xl font-bold">{kpi.value}</p>
+                  <p className="text-[11px] sm:text-xs font-medium mt-0.5">{kpi.label}</p>
                 </div>
               ))}
             </div>
@@ -330,7 +330,7 @@ export default function InventoryPage() {
                 <button
                   key={s}
                   onClick={() => setFilterStatus(s)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition
+                  className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer
                     ${filterStatus === s
                       ? 'bg-gray-900 text-white border-gray-900'
                       : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'}`}
@@ -342,7 +342,8 @@ export default function InventoryPage() {
 
             {/* Table */}
             <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-              <table className="w-full text-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold text-gray-600">Product</th>
@@ -385,7 +386,8 @@ export default function InventoryPage() {
               </table>
             </div>
           </div>
-        )}
+        </div>
+      )}
       </div>
     </>
   )

@@ -212,6 +212,8 @@ export interface VisualChartProps {
   compact?: boolean
   /** Keep the horizontal bar list beside arc charts (values list) */
   showValuesList?: boolean
+  /** Controls popup animation from base axis on mount / open. Defaults to true. */
+  animate?: boolean
 }
 
 export default function VisualChart({
@@ -227,6 +229,7 @@ export default function VisualChart({
   height = 220,
   compact = false,
   showValuesList = false,
+  animate = true,
 }: VisualChartProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const chartRef = useRef<ChartJS | null>(null)
@@ -288,10 +291,99 @@ export default function VisualChart({
     const legendVisible = showLegend && !compact && !showSideList && !isArc
     const tickColor = compact ? 'transparent' : DEFAULTS.muted
 
+    const isBar = type === 'bar'
+    const isLine = type === 'line'
+
+    // Tailored animation per chart family
+    const animationConfig: any = animate
+      ? isBar
+        ? {
+            duration: 1000,
+            easing: 'easeOutBack' as const,
+            delay: (ctx: any) => {
+              if (ctx.type === 'data' && ctx.mode === 'default') {
+                return ctx.dataIndex * 75 + (ctx.datasetIndex || 0) * 100
+              }
+              return 0
+            },
+          }
+        : isArc
+        ? {
+            animateRotate: true,
+            animateScale: true,
+            duration: 950,
+            easing: 'easeOutQuart' as const,
+          }
+        : isLine
+        ? {
+            duration: 900,
+            easing: 'easeOutQuart' as const,
+          }
+        : {
+            duration: 800,
+            easing: 'easeOutQuart' as const,
+          }
+      : false
+
+    // Tailored element property animations
+    const animationsConfig: any = animate
+      ? isBar
+        ? {
+            y: {
+              type: 'number' as const,
+              easing: 'easeOutBack' as const,
+              duration: 1000,
+              from: (ctx: any) => {
+                if (ctx.type === 'data') {
+                  const vScale = ctx.chart.scales?.y
+                  return vScale ? vScale.getBasePixel() : undefined
+                }
+                return undefined
+              },
+              delay: (ctx: any) => {
+                if (ctx.type === 'data' && ctx.mode === 'default') {
+                  return ctx.dataIndex * 75 + (ctx.datasetIndex || 0) * 100
+                }
+                return 0
+              },
+            },
+            base: {
+              duration: 0,
+            },
+          }
+        : isLine
+        ? {
+            y: {
+              type: 'number' as const,
+              easing: 'easeOutCubic' as const,
+              duration: 850,
+              delay: (ctx: any) => {
+                if (ctx.type === 'data' && ctx.mode === 'default') {
+                  return ctx.dataIndex * 65 + (ctx.datasetIndex || 0) * 90
+                }
+                return 0
+              },
+            },
+            pointRadius: {
+              type: 'number' as const,
+              easing: 'easeOutBack' as const,
+              duration: 600,
+              delay: (ctx: any) => {
+                if (ctx.type === 'data' && ctx.mode === 'default') {
+                  return ctx.dataIndex * 65 + 280
+                }
+                return 0
+              },
+            },
+          }
+        : undefined
+      : undefined
+
     const base: ChartOptions = {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: 0 },
+      animation: animationConfig,
+      animations: animationsConfig,
       layout: { padding: 4 },
       plugins: {
         legend: {
@@ -382,7 +474,7 @@ export default function VisualChart({
       options: base,
       plugins: [goalLinePlugin],
     }
-  }, [type, labels, series, goal, showLegend, showGrid, compact, isArc, isCartesian, showSideList, fmt, palette])
+  }, [type, labels, series, goal, showLegend, showGrid, compact, isArc, isCartesian, showSideList, fmt, palette, animate])
 
   /* Create once, then update in place on prop changes. */
   useEffect(() => {
@@ -400,7 +492,7 @@ export default function VisualChart({
         chart.data.labels = config.data.labels
         chart.data.datasets = config.data.datasets
         chart.options = config.options as ChartOptions
-        chart.update('none')
+        chart.update()
       }
     }
   }, [config])

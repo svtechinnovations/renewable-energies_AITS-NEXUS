@@ -46,17 +46,17 @@ export default function ReviewsPage() {
         <p className="text-sm text-slate-500 mt-0.5">{reviews.length} total · {visible} visible on homepage · ⭐ {avgRating} avg</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="card p-4 text-center">
-          <p className="text-2xl font-semibold text-slate-900">{reviews.length}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="card p-3 sm:p-4 text-center">
+          <p className="text-xl sm:text-2xl font-semibold text-slate-900 font-mono">{reviews.length}</p>
           <p className="text-xs text-slate-400 mt-1">Total Reviews</p>
         </div>
-        <div className="card p-4 text-center">
-          <p className="text-2xl font-semibold text-green-600">{visible}</p>
+        <div className="card p-3 sm:p-4 text-center">
+          <p className="text-xl sm:text-2xl font-semibold text-green-600 font-mono">{visible}</p>
           <p className="text-xs text-slate-400 mt-1">Visible on Homepage</p>
         </div>
-        <div className="card p-4 text-center">
-          <p className="text-2xl font-semibold text-amber-500">{avgRating} ⭐</p>
+        <div className="card p-3 sm:p-4 text-center">
+          <p className="text-xl sm:text-2xl font-semibold text-amber-500 font-mono">{avgRating} ⭐</p>
           <p className="text-xs text-slate-400 mt-1">Avg Rating</p>
         </div>
       </div>
@@ -65,15 +65,15 @@ export default function ReviewsPage() {
         {reviews.length === 0 ? (
           <div className="card p-12 text-center text-sm text-slate-400">No reviews yet. They appear here after a technician completes a service job.</div>
         ) : reviews.map(review => (
-          <div key={review.id} className={cn('card p-5 transition-all', !review.is_visible && 'opacity-50')}>
-            <div className="flex items-start gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="text-sm font-semibold text-slate-900">{review.customer_name}</p>
-                  <span className={cn('text-xs px-2 py-0.5 rounded-full font-medium', review.is_visible ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500')}>
+          <div key={review.id} className={cn('card p-4 sm:p-5 transition-all', !review.is_visible && 'opacity-50')}>
+            <div className="flex items-start gap-3 sm:gap-4">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
+                  <p className="text-sm font-semibold text-slate-900 truncate">{review.customer_name}</p>
+                  <span className={cn('text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0', review.is_visible ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500')}>
                     {review.is_visible ? 'Visible' : 'Hidden'}
                   </span>
-                  <span className="text-xs text-slate-400">{formatDate(review.created_at)}</span>
+                  <span className="text-[11px] text-slate-400 tabular-nums shrink-0">{formatDate(review.created_at)}</span>
                 </div>
                 <div className="flex items-center gap-0.5 mb-2">
                   {[1,2,3,4,5].map(s => (

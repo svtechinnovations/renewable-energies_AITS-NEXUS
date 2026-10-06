@@ -70,8 +70,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return
-    // TEMP: design-preview route exempt from the auth redirect.
-    if (['/chart-check','/arc-check','/charts-all','/width-probe'].some(p => pathname.startsWith(p))) return
     if (!profile && !pathname.startsWith('/login') && pathname !== '/') {
       router.replace('/login')
     }
@@ -87,10 +85,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   if (!ready) return pathname === '/' ? null : <LoadingScreen />
-  // TEMP: design-preview route renders without a session.
-  if (['/chart-check','/arc-check','/charts-all','/width-probe'].some(p => pathname.startsWith(p))) {
-    return <AuthCtx.Provider value={{ profile, supabase, logout }}>{children}</AuthCtx.Provider>
-  }
   if (!profile && !pathname.startsWith('/login') && pathname !== '/') return <LoadingScreen />
 
   return (

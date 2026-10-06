@@ -36,20 +36,75 @@ export default function MySalesPage() {
         <p className="text-sm text-slate-500 mt-0.5">{sales.length} sales · {formatCurrency(totalRevenue)} total · {totalQty} units sold</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           { label: 'Total Sales', value: sales.length },
           { label: 'Units Sold', value: totalQty },
           { label: 'Revenue', value: formatCurrency(totalRevenue) },
         ].map(({ label, value }) => (
-          <div key={label} className="card p-4 text-center">
-            <p className="text-2xl font-semibold text-slate-900">{value}</p>
+          <div key={label} className="card p-3.5 sm:p-4 text-center">
+            <p className="text-xl sm:text-2xl font-semibold text-slate-900 font-mono">{value}</p>
             <p className="text-xs text-slate-400 mt-1">{label}</p>
           </div>
         ))}
       </div>
 
-      <div className="card overflow-hidden">
+      {/* Mobile Card List (< md) */}
+      <div className="space-y-3 md:hidden">
+        {sales.length === 0 ? (
+          <div className="card p-10 text-center text-sm text-slate-400">
+            <ShoppingCart className="w-8 h-8 mx-auto mb-2 text-slate-200" />
+            You haven&apos;t recorded any sales yet.
+          </div>
+        ) : (
+          sales.map(sale => (
+            <div key={sale.id} className="card p-4 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">{sale.customer_name}</p>
+                  <a
+                    href={`tel:${sale.customer_phone}`}
+                    className="text-xs text-slate-500 hover:text-emerald-600 tabular-nums"
+                  >
+                    📞 {sale.customer_phone}
+                  </a>
+                </div>
+                <span
+                  className={cn(
+                    'text-[11px] px-2 py-0.5 rounded-md font-semibold shrink-0',
+                    sale.payment_mode === 'Cash'
+                      ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
+                      : 'bg-blue-50 text-blue-700 border border-blue-200/60'
+                  )}
+                >
+                  {sale.payment_mode}
+                </span>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-600 font-medium truncate max-w-[180px]">
+                  {sale.product?.name ?? '—'}
+                </span>
+                <span className="text-slate-400">
+                  Qty: <strong className="text-slate-700">{sale.quantity_sold}</strong>
+                </span>
+              </div>
+
+              <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between">
+                <span className="text-sm font-bold font-mono text-slate-900">
+                  {formatCurrency(sale.total_amount ?? 0)}
+                </span>
+                <span className="text-[11px] text-slate-400 tabular-nums">
+                  {formatDate(sale.sale_date)}
+                </span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table (>= md) */}
+      <div className="hidden md:block card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>

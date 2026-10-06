@@ -10,6 +10,7 @@ import {
   Factory,
   Trees,
   Building2,
+  Landmark,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -129,6 +130,146 @@ export const SOLAR_CALCULATOR_TIERS: SolarTier[] = [
     newBill: '₹250 – ₹400',
     fiveYearSavings: '₹4,30,000',
     unitsPerMonth: '~600 units/mo',
+  },
+]
+
+/* ============================================================
+   BOREWELL WATER DIAGNOSTIC TIERS
+   ============================================================ */
+
+export interface WaterDiagnosticTier {
+  id: string
+  label: string
+  tdsRange: string
+  hardnessLevel: string
+  severityBadge: string
+  locationExample: string
+  symptoms: string[]
+  applianceDamage: string
+  recommendedSoftener: string
+  vesselSize: string
+  resinVolume: string
+  saltRegenDays: string
+  fiveYearPlumbingSavings: string
+  badge?: string
+}
+
+export const WATER_DIAGNOSTIC_TIERS: WaterDiagnosticTier[] = [
+  {
+    id: 'water-moderate',
+    label: '350 – 500 PPM',
+    tdsRange: '350–500 PPM TDS',
+    hardnessLevel: 'Moderate Hardness',
+    severityBadge: 'bg-amber-500/20 text-amber-300 ring-amber-400/30',
+    locationExample: 'Tirupati Central, Renigunta Urban',
+    symptoms: [
+      'Chalky white haze on bathroom mirrors & faucets',
+      'Soap takes extra lathering effort',
+      'Mild hair frizz & dryness post-bath',
+    ],
+    applianceDamage: 'Geyser heating coil life degraded to ~3.5 years',
+    recommendedSoftener: 'ORG 1035 Digital Automatic Softener',
+    vesselSize: '10" × 35" Pentair Structural Vessel',
+    resinVolume: '28 Litres High-Exchange Cation Resin',
+    saltRegenDays: 'Every 30–35 days (Automatic auto-flush)',
+    fiveYearPlumbingSavings: '₹65,000+ plumbing & geyser savings',
+  },
+  {
+    id: 'water-hard',
+    label: '600 – 850 PPM',
+    tdsRange: '600–850 PPM TDS',
+    hardnessLevel: 'High Hardness (Rayalaseema Borewells)',
+    severityBadge: 'bg-orange-500/20 text-orange-300 ring-orange-400/30',
+    locationExample: 'Chandragiri, Karakambadi, Air Bypass, Padmavathi Puram',
+    symptoms: [
+      'Heavy limescale calcification choking shower nozzles',
+      'Accelerated hair fall, dandruff & rough dry skin',
+      'Washing machine drum encrustation & stiff fabrics',
+    ],
+    applianceDamage: 'Geyser coil burns out every 18 months (recurring ₹3,500 repair)',
+    recommendedSoftener: 'ORG 1054 Microprocessor Softener',
+    vesselSize: '10" × 54" Heavy-Duty Vessel',
+    resinVolume: '50 Litres NSF-Certified Cation Resin Bed',
+    saltRegenDays: 'Every 20–25 days (Automated brine cycle)',
+    fiveYearPlumbingSavings: '₹1,20,000+ saved coils, taps & RO pre-filters',
+    badge: 'Most Common in Tirupati',
+  },
+  {
+    id: 'water-severe',
+    label: '900 – 1,400+ PPM',
+    tdsRange: '900–1,400+ PPM TDS',
+    hardnessLevel: 'Severe Groundwater Hardness',
+    severityBadge: 'bg-rose-500/20 text-rose-300 ring-rose-400/30',
+    locationExample: 'Chittoor Highway, Agricultural Borings & Industrial Corridors',
+    symptoms: [
+      'Heavy calcium rock formation inside concealed plumbing',
+      'Extreme hair fall, itchy skin & 60% soap wastage',
+      'Solar water heater copper manifold blocked within 1 year',
+    ],
+    applianceDamage: 'Frequent concealed pipe leaks & geysers fail within 12–14 months',
+    recommendedSoftener: 'ORG 1354 High-Volume Dual-Media Plant',
+    vesselSize: '13" × 54" Industrial Grade Pressure Vessel',
+    resinVolume: '75–100 Litres Resin + Activated Carbon Bed',
+    saltRegenDays: 'Every 14–18 days (Digital volume-based meter)',
+    fiveYearPlumbingSavings: '₹2,40,000+ total estate plumbing & boiler protection',
+    badge: 'Deep Borewell Grade',
+  },
+]
+
+/* ============================================================
+   SYSTEM ARCHITECTURE SCHEMATIC STEPS
+   ============================================================ */
+
+export interface SchematicStep {
+  step: string
+  title: string
+  specs: string
+  efficiency: string
+  description: string
+  tag: string
+  color: 'amber' | 'emerald' | 'purple' | 'cyan'
+}
+
+export const SYSTEM_SCHEMATIC_STEPS: SchematicStep[] = [
+  {
+    step: '01',
+    title: 'Rooftop PV Harvest',
+    specs: 'TOPCon 550W+ Bifacial Modules',
+    efficiency: '21.8% Peak Efficiency',
+    description:
+      'High-yield monocrystalline modules capture direct sunlight plus ground-reflected albedo light, operating efficiently even during Rayalaseema 42°C summer heat.',
+    tag: 'Solar Generation',
+    color: 'amber',
+  },
+  {
+    step: '02',
+    title: 'Smart MPPT & Net-Meter',
+    specs: 'APCPDCL Bi-Directional Grid Sync',
+    efficiency: '98.6% Inverter Conversion',
+    description:
+      'Hybrid smart inverter converts DC power instantly. Surplus solar electricity pushes directly into the APCPDCL grid, spinning your consumer meter in reverse.',
+    tag: 'Grid Dispatch',
+    color: 'emerald',
+  },
+  {
+    step: '03',
+    title: 'Heavy-Duty Motor Control',
+    specs: 'Submersible Pump Protection Panel',
+    efficiency: 'Zero Dry-Run Burnouts',
+    description:
+      'Microprocessor controller monitors voltage phases and borewell water levels, shielding your 3HP–15HP submersible pump from low-voltage burnout.',
+    tag: 'Borewell Drive',
+    color: 'purple',
+  },
+  {
+    step: '04',
+    title: 'Whole-House Softening',
+    specs: 'ORG / Pentair Digital Ion-Exchange',
+    efficiency: '100% Limescale Removal',
+    description:
+      'Automated multi-port valve passes raw groundwater through high-capacity ion-exchange resin, eliminating calcium & magnesium before water enters geysers and taps.',
+    tag: 'Water Conditioning',
+    color: 'cyan',
   },
 ]
 
@@ -334,14 +475,18 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number]
 
 /* ============================================================
-   FEATURED CLIENTS
+   FEATURED CLIENTS & INSTITUTIONAL PARTNERS
    ============================================================ */
 
 export interface ClientItem {
   name: string
+  teluguName?: string
   sector: string
   location: string
-  icon: LucideIcon
+  icon?: LucideIcon
+  logo?: string
+  badge?: string
+  highlight?: boolean
   /** Icon tile tint */
   tint: string
   summary: string
@@ -349,7 +494,117 @@ export interface ClientItem {
   metric: { value: string; label: string }
 }
 
+export interface InstitutionalPartner {
+  name: string
+  teluguName: string
+  abbr: string
+  logo: string
+  sector: string
+  location: string
+  scope: string
+  metric: { value: string; label: string }
+}
+
+export const INSTITUTIONAL_CLIENTS: InstitutionalPartner[] = [
+  {
+    name: 'Government of Andhra Pradesh',
+    teluguName: 'ఆంధ్రప్రదేశ్ ప్రభుత్వం',
+    abbr: 'Govt. of AP',
+    logo: '/images/clients/client1.png',
+    sector: 'State Government Administration',
+    location: 'AP & Rayalaseema',
+    scope: 'Rooftop Solar EPC & Institutional Water Conditioning across public offices & health facilities.',
+    metric: { value: '75+ kWp', label: 'Govt Solar Deployed' },
+  },
+  {
+    name: 'Tirumala Tirupati Devasthanams (TTD)',
+    teluguName: 'తిరుమల తిరుపతి దేవస్థానములు',
+    abbr: 'TTD Tirumala',
+    logo: '/images/clients/client2.png',
+    sector: 'Premier Pilgrim Devasthanam',
+    location: 'Tirumala & Tirupati',
+    scope: 'High-capacity water softening, descaling & solar hot water systems across pilgrim amenities.',
+    metric: { value: '1.2 Lakh L', label: 'Daily Soft Water' },
+  },
+  {
+    name: 'Sri Padmavati Mahila Visvavidyalayam',
+    teluguName: 'శ్రీ పద్మావతి మహిళా విశ్వవిద్యాలయము',
+    abbr: 'SPMVV University',
+    logo: '/images/clients/client3.png',
+    sector: 'State Women’s University',
+    location: 'Tirupati',
+    scope: 'Grid-interactive rooftop solar arrays & institutional RO water plants across science blocks & hostels.',
+    metric: { value: '50 kWp', label: 'Clean Power Grid' },
+  },
+  {
+    name: 'Sri Venkateswara University',
+    teluguName: 'శ్రీ వేంకటేశ్వర విశ్వవిద్యాలయము',
+    abbr: 'SVU University',
+    logo: '/images/clients/client4.png',
+    sector: 'Premier Research Campus',
+    location: 'Tirupati',
+    scope: 'Central water softening systems, solar arrays & automated high-efficiency pump control panels.',
+    metric: { value: '60 kWp', label: 'University Solar' },
+  },
+]
+
 export const CLIENTS: ClientItem[] = [
+  {
+    name: 'Government of Andhra Pradesh',
+    teluguName: 'ఆంధ్రప్రదేశ్ ప్రభుత్వం',
+    sector: 'Government & Public Works',
+    location: 'Andhra Pradesh',
+    icon: Landmark,
+    logo: '/images/clients/client1.png',
+    badge: 'State Govt Authority',
+    highlight: true,
+    tint: 'bg-emerald-500/10 text-emerald-300 ring-emerald-400/25',
+    summary:
+      'Rooftop solar EPC installations across state administrative facilities and public health centers with direct DISCOM sync.',
+    metric: { value: '75+ kWp', label: 'Govt Solar Array' },
+  },
+  {
+    name: 'Tirumala Tirupati Devasthanams (TTD)',
+    teluguName: 'తిరుమల తిరుపతి దేవస్థానములు',
+    sector: 'Devasthanam & Pilgrimage',
+    location: 'Tirumala & Tirupati',
+    icon: Landmark,
+    logo: '/images/clients/client2.png',
+    badge: 'Iconic Pilgrimage Account',
+    highlight: true,
+    tint: 'bg-amber-500/10 text-amber-300 ring-amber-400/25',
+    summary:
+      'Commissioned automatic commercial water softeners and solar systems serving pilgrim choultries and dining halls.',
+    metric: { value: '1.2L LPD', label: 'Soft Water Output' },
+  },
+  {
+    name: 'Sri Padmavati Mahila Visvavidyalayam',
+    teluguName: 'శ్రీ పద్మావతి మహిళా విశ్వవిద్యాలయము',
+    sector: 'Higher Education (State University)',
+    location: 'Tirupati',
+    icon: GraduationCap,
+    logo: '/images/clients/client3.png',
+    badge: 'State University Partner',
+    highlight: true,
+    tint: 'bg-blue-500/10 text-blue-300 ring-blue-400/25',
+    summary:
+      'Installed 50 kWp grid-tied rooftop solar array and commercial RO purification systems across laboratories and student hostels.',
+    metric: { value: '50 kWp', label: 'Grid-Tied Solar' },
+  },
+  {
+    name: 'Sri Venkateswara University (SVU)',
+    teluguName: 'శ్రీ వేంకటేశ్వర విశ్వవిద్యాలయము',
+    sector: 'Premier Research Campus',
+    location: 'Tirupati',
+    icon: GraduationCap,
+    logo: '/images/clients/client4.png',
+    badge: 'Premier Campus Partner',
+    highlight: true,
+    tint: 'bg-purple-500/10 text-purple-300 ring-purple-400/25',
+    summary:
+      'Central hard water ion-exchange softening plant, solar rooftop infrastructure, and automated motor protection panels.',
+    metric: { value: '60 kWp', label: 'Campus Clean Power' },
+  },
   {
     name: 'Sree Venkateswara Clinic & Diagnostics',
     sector: 'Healthcare',

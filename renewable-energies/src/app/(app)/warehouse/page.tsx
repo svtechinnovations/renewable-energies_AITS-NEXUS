@@ -59,20 +59,20 @@ export default function WarehousePage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {[
           { icon: <Package className="w-4 h-4 text-green-600" />, bg: 'bg-green-50', value: formatNumber(products.length), label: 'Total Products' },
           { icon: <IndianRupee className="w-4 h-4 text-blue-600" />, bg: 'bg-blue-50', value: formatCurrency(totalStockValue), label: 'Stock Value' },
           { icon: <TrendingUp className="w-4 h-4 text-emerald-600" />, bg: 'bg-emerald-50', value: formatCurrency(salesRevenue), label: 'Revenue This Month' },
           { icon: <Warehouse className="w-4 h-4 text-red-500" />, bg: 'bg-red-50', value: outOfStock, label: 'Out of Stock', extra: lowStock > 0 ? `+${lowStock} low` : null },
         ].map(({ icon, bg, value, label, extra }) => (
-          <div key={label} className="card p-5">
-            <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center mb-3', bg)}>{icon}</div>
-            <div className="flex items-baseline gap-2">
-              <p className="text-2xl font-semibold text-slate-900">{value}</p>
-              {extra && <p className="text-sm text-orange-500">{extra}</p>}
+          <div key={label} className="card p-3.5 sm:p-5">
+            <div className={cn('w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center mb-2 sm:mb-3', bg)}>{icon}</div>
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <p className="text-lg sm:text-2xl font-semibold text-slate-900 font-mono tabular-nums truncate">{value}</p>
+              {extra && <p className="text-[11px] sm:text-sm text-orange-500 shrink-0">{extra}</p>}
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">{label}</p>
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">{label}</p>
           </div>
         ))}
       </div>

@@ -68,9 +68,18 @@ export default function TechnicianDonePage() {
                     <p className="text-sm font-semibold text-slate-900">{job.customer_name}</p>
                     <span className="text-xs text-slate-400">{formatDate(job.created_at)}</span>
                   </div>
-                  <div className="flex gap-3 mt-1">
-                    <span className="flex items-center gap-1 text-xs text-slate-500"><Phone className="w-3 h-3" />{job.customer_phone}</span>
-                    <span className="flex items-center gap-1 text-xs text-slate-500"><Package className="w-3 h-3" />{job.product_name}</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                    <a
+                      href={`tel:${job.customer_phone}`}
+                      className="flex items-center gap-1 text-xs text-slate-500 hover:text-emerald-600 tabular-nums font-medium"
+                    >
+                      <Phone className="w-3 h-3 text-slate-400" />
+                      {job.customer_phone}
+                    </a>
+                    <span className="flex items-center gap-1 text-xs text-slate-500">
+                      <Package className="w-3 h-3 text-slate-400" />
+                      {job.product_name}
+                    </span>
                   </div>
                   {review && (
                     <div className="mt-3 bg-amber-50 rounded-lg p-3">

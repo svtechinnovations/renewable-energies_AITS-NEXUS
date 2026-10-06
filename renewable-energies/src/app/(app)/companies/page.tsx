@@ -2,7 +2,38 @@
 
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/lib/AuthContext'
-import { Building2, Plus, Pencil, X, Loader2, Check } from 'lucide-react'
+import { Building2, Plus, Pencil, X, Loader2, Check, Sun, Droplets, Wrench, Zap } from 'lucide-react'
+
+const COMPANY_THEMES: Record<string, { bg: string; text: string; icon: any; border: string; desc: string }> = {
+  'Supreme Solar': {
+    bg: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25',
+    text: 'text-amber-600',
+    icon: Sun,
+    border: 'border-amber-200/80',
+    desc: 'Solar Water Heaters & Rooftop Systems',
+  },
+  'Pentair': {
+    bg: 'bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-md shadow-blue-500/25',
+    text: 'text-blue-600',
+    icon: Droplets,
+    border: 'border-blue-200/80',
+    desc: 'FRP Vessels, RO Membranes & Filtration',
+  },
+  'ORG': {
+    bg: 'bg-gradient-to-br from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-500/25',
+    text: 'text-emerald-600',
+    icon: Wrench,
+    border: 'border-emerald-200/80',
+    desc: 'Multiport Softener Valves & Automation',
+  },
+  'HM': {
+    bg: 'bg-gradient-to-br from-violet-600 to-indigo-500 text-white shadow-md shadow-violet-500/25',
+    text: 'text-violet-600',
+    icon: Zap,
+    border: 'border-violet-200/80',
+    desc: 'Electronic Scale Inhibitors & Panels',
+  },
+}
 
 export default function CompaniesPage() {
   const { supabase } = useAuth()
@@ -48,34 +79,49 @@ export default function CompaniesPage() {
     <div className="space-y-5 fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Companies</h1>
-          <p className="text-sm text-slate-500 mt-0.5">{companies.length} companies registered</p>
+          <h1 className="text-xl font-bold text-slate-900">Partner Brands &amp; Companies</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{companies.length} authorized OEM brands configured</p>
         </div>
-        <button onClick={openAdd} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+        <button onClick={openAdd} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer">
           <Plus className="w-4 h-4" /> Add Company
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {companies.map(c => (
-          <div key={c.id} className="card p-5 card-hover transition-all">
-            <div className="flex items-start justify-between">
-              <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center">
-                <Building2 className="w-5 h-5 text-green-600" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {companies.map(c => {
+          const theme = COMPANY_THEMES[c.name] ?? {
+            bg: 'bg-gradient-to-br from-slate-700 to-slate-900 text-white shadow-md shadow-slate-900/20',
+            text: 'text-slate-700',
+            icon: Building2,
+            border: 'border-slate-200',
+            desc: 'Authorized Equipment Manufacturer',
+          }
+          const Icon = theme.icon
+
+          return (
+            <div key={c.id} className={`card p-5 border ${theme.border} hover:shadow-md transition-all duration-200 relative group`}>
+              <div className="flex items-start justify-between">
+                <div className={`w-12 h-12 ${theme.bg} rounded-2xl flex items-center justify-center`}>
+                  <Icon className="w-6 h-6 drop-shadow-xs" />
+                </div>
+                <button onClick={() => openEdit(c)} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <button onClick={() => openEdit(c)} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors">
-                <Pencil className="w-3.5 h-3.5" />
-              </button>
+              <div className="mt-4">
+                <h3 className="text-base font-extrabold text-slate-900 leading-tight">{c.name}</h3>
+                <p className="text-[11px] text-slate-500 mt-1 leading-snug">{theme.desc}</p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 text-[10.5px]">
+                  <Check className="w-3 h-3 text-emerald-600" />
+                  Active OEM
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono">Verified</span>
+              </div>
             </div>
-            <div className="mt-3">
-              <h3 className="text-base font-semibold text-slate-900">{c.name}</h3>
-            </div>
-            <div className="mt-3 flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-green-500" />
-              <span className="text-xs text-slate-400">Active</span>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {showModal && (

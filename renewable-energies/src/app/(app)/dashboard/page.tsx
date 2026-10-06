@@ -259,18 +259,18 @@ function StatCard({ title, value, subtitle, icon, tone, href }: {
   tone: Tone; href: string
 }) {
   return (
-    <Link href={href} className="card px-4 py-3.5 card-hover transition-all block group">
+    <Link href={href} className="card px-3 sm:px-4 py-3 sm:py-3.5 card-hover transition-all block group">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-slate-500 leading-none truncate">{title}</span>
         <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${TONES[tone]}`}>
           {icon}
         </span>
       </div>
-      <p className="text-lg font-semibold text-slate-900 mt-2 font-mono leading-none tabular-nums truncate">
+      <p className="text-base sm:text-lg font-semibold text-slate-900 mt-2 font-mono leading-none tabular-nums truncate">
         {value}
       </p>
       <div className="flex items-center justify-between gap-2 mt-1.5">
-        {subtitle && <span className="text-[10.5px] text-slate-400 truncate">{subtitle}</span>}
+        {subtitle && <span className="text-[10px] sm:text-[10.5px] text-slate-400 truncate">{subtitle}</span>}
         <ArrowUpRight className="w-3 h-3 text-slate-300 group-hover:text-slate-500 transition-colors shrink-0" />
       </div>
     </Link>
